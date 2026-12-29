@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Pronunciation review · Full-turn rubric</title>
+<style>{{STYLES}}</style>
+</head>
+<body data-start="rubric">
+<a class="skip" href="#workspace">Skip to content</a>
+<header>
+  <div class="bar">
+    <div class="mark">
+      <svg viewBox="0 0 34 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+        <path d="M2 14v4M7 9v14M12 3v26M17 11v10M22 6v20M27 11v10M32 14v4"/>
+      </svg>
+      Pronunciation review
+      <span class="tagline">In-car speech assistant</span>
+    </div>
+    <nav class="modes" aria-label="Review pages">
+      <a href="#annotation" id="toAnnotation">Annotation</a>
+      <a href="#judgment" id="toRubric">Rubric</a>
+    </nav>
+    <button id="browse" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">
+      <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12"/></svg>
+      All criteria
+    </button>
+  </div>
+</header>
+<dialog id="drawer" aria-label="Full rubric">
+  <div class="drawerTitle"><strong>Rubric</strong><button id="close" type="button" aria-label="Close rubric">×</button></div>
+</dialog>
+<dialog id="expert" aria-labelledby="expertTitle">
+  <div class="drawerTitle">
+    <strong>Expert example · Sound accuracy</strong>
+    <button type="button" id="closeExpert" aria-label="Close expert example">×</button>
+  </div>
+  <article>
+    <h2 id="expertTitle">Mark a sound in the full reply</h2>
+    <p>“Find a place that serves steak <strong>fajita</strong> plates.”</p>
+    <figure>
+      <svg id="waveform" viewBox="0 0 560 90" preserveAspectRatio="none" role="img" aria-labelledby="waveLabel">
+        <rect id="region" y="0" height="90" fill="#a9dacc"/>
+        <path id="bars" fill="none" stroke="#15574f"/>
+        <path id="cursor" d="M0 0V90" stroke="#b64013" stroke-width="2"/>
+      </svg>
+      <figcaption id="waveLabel"></figcaption>
+    </figure>
+    <audio id="expertPlayer" controls preload="metadata" aria-label="Replay full reply with timing"></audio>
+    <h3>Recognizer suggestion <span class="ipa" id="ipa"></span></h3>
+    <p>Check the highlighted span by ear. Does the middle syllable start with [h] or [dʒ]? Listen for the brief tap marked [ɾ] near the end.</p>
+    <p class="legend">The shaded interval and phonetic symbols are machine estimates. A specialist would adjust the boundaries and record only sounds they could confirm. The full reply still gets one verdict.</p>
+  </article>
+</dialog>
+<div class="shell">
+  <aside id="sidebar">
+    <nav id="tree" aria-label="Full rubric">
+      <div class="eyebrow tree-title">Evaluation method</div>
+      <div class="methods">
+        <a id="reviewMethod" href="#judgment">Human or LLM judgment</a>
+        <a id="programMethod" href="#programmatic">Programmatic checks</a>
+      </div>
+      <div id="reviewTree">
+      <div id="groups"></div>
+      <div class="footerNav">
+        <div class="eyebrow">Turn review</div>
+        <a href="#scoring"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2.5 5l2 2 3-4M2.5 14l2 2 3-4M11 5h6M11 14h6"/></svg>Scoring a turn</a>
+        <a href="#impact"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 18V3c4-4 8 4 13 0v9c-5 4-9-4-13 0"/></svg>Severity and notes</a>
+      </div>
+      </div>
+      <div id="automaticTree" hidden>
+        <p class="eyebrow">Whole reply</p>
+        <p>Internal pauses</p>
+        <p>Speech without a pause</p>
+        <p>Pronunciation across the reply</p>
+        <p class="eyebrow">Proposed</p>
+        <p>Contextual pronunciation</p>
+      </div>
+    </nav>
+  </aside>
+  <main id="workspace" tabindex="-1">
+    <noscript>Use the Markdown files beside this page to read the rubric without JavaScript.</noscript>
+    <div class="heading">
+      <div class="where"><p class="eyebrow" id="breadcrumb"></p><span class="phase" id="phase"></span></div>
+      <h1 id="title" tabindex="-1"></h1>
+      <nav class="links" id="tabs" aria-label="Criterion sections" hidden>
+        <a id="guideLink">How to decide</a>
+        <a id="casesLink">Worked cases <span id="count"></span></a>
+        <a id="boundaryLink">Exclusions</a>
+      </nav>
+    </div>
+    <section id="judgment" class="panel methodPage" aria-label="Human or LLM judgment" hidden>
+      <div class="columns">
+        <article class="copy">{{JUDGMENT}}</article>
+        <aside class="side">
+          <h3>Review one reply</h3>
+          <p>Play the full recording. The transcript and pronunciation guide are available throughout. Use the waveform to locate problems.</p>
+          <a class="cta" href="#annotation">Start annotating →</a>
+          <h3>Two views of pronunciation</h3>
+          <p>A reviewer judges which pronunciation fits. The <a href="#programmatic">programmatic checks</a> measure how the estimated sounds compare with the script.</p>
+        </aside>
+      </div>
+    </section>
+    <section id="programmatic" class="panel methodPage" aria-label="Programmatic checks" hidden>
+      <div class="columns">
+        <article class="copy">{{MEASUREMENTS}}</article>
+        <aside class="side">
+          <h3>Proposed · Contextual pronunciation</h3>
+          <div class="copy">{{CONTEXT_CHECK}}</div>
+          <a class="textLink" href="#1.1">See the reviewer’s question →</a>
+        </aside>
+      </div>
+    </section>
+    <section id="guide" class="panel" aria-label="How to decide" hidden>
+      <div class="columns">
+        <article>
+          <h2 id="question"></h2>
+          <div id="matrix"></div>
+          <div class="tip" id="note"></div>
+          <a class="cta" id="practice">Try the cases <span aria-hidden="true">→</span></a>
+        </article>
+        <aside class="side">
+          <h3>What to check</h3><div id="scope"></div>
+          <h3>Evidence</h3><div id="instructions"></div>
+        </aside>
+      </div>
+    </section>
+    <section id="cases" class="panel" aria-label="Worked cases" hidden>
+      <div id="practiceView">
+        <div class="line caseBar">
+          <nav id="choices" aria-label="Choose a case"></nav>
+          <div class="steps">
+            <button type="button" id="prev" class="ghost" aria-label="Previous case">←<span> Back</span></button>
+            <button type="button" id="next" class="ghost" aria-label="Next case"><span>Next </span>→</button>
+          </div>
+        </div>
+        <h2 id="caseName" aria-live="polite"></h2>
+        <div class="context" id="context" hidden><strong>Simulated context</strong><span id="situation"></span></div>
+        <div id="signs" hidden></div>
+        <div class="sides">
+          <article>
+            <h3 id="replyLabel">Assistant’s full reply</h3>
+            <div id="listen"></div>
+            <div id="caseText" class="script" hidden></div>
+            <audio id="player" controls preload="metadata" aria-label="Play the complete assistant reply"></audio>
+          </article>
+          <article>
+            <div id="first">
+              <h3>After listening</h3><p id="reflect"></p>
+              <button class="cta" type="button" id="reveal" aria-controls="evidence caseText" aria-expanded="false">Show script and evidence</button>
+            </div>
+            <div id="evidence" hidden>
+              <h3>Available evidence</h3>
+              <p id="proof"></p><p id="source"></p>
+            </div>
+          </article>
+        </div>
+        <div id="casePrompt" class="line caseActions" hidden>
+          <p id="prompt"></p>
+          <button type="button" class="cta" id="show" aria-expanded="false" aria-controls="ruling">Show ruling</button>
+        </div>
+        <div id="ruling" class="ruling" aria-live="polite" hidden>
+          <h3 id="tag"></h3>
+          <p><strong id="cueLabel"></strong> <span id="observation"></span></p>
+          <p id="reason"></p>
+          <p><strong>What changes it</strong> <span id="change"></span></p>
+          <button type="button" id="inspect" class="textLink" aria-haspopup="dialog" aria-controls="expert" hidden>View expert example · Waveform and IPA <span aria-hidden="true">→</span></button>
+        </div>
+        <p class="legend"><span id="notice"></span> This practice page saves no ratings.</p>
+      </div>
+      <div id="printCases"></div>
+    </section>
+    <section id="boundaries" class="panel" aria-label="Exclusions" hidden>
+      <div class="columns">
+        <article>
+          <h2>What belongs elsewhere</h2>
+          <div id="outside"></div>
+          <div class="tip" id="limit"></div>
+        </article>
+        <aside class="side">
+          <h3>Scoring notes</h3><div id="notes"></div>
+          <a class="textLink" id="back">Back to the question <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </section>
+    <section id="overview" class="panel" aria-label="Rule overview" hidden>
+      <div id="ruleLead" class="lead"></div>
+      <nav id="ruleLinks" aria-label="Criteria under this rule"></nav>
+      <div id="ruleContext" class="callout"></div>
+    </section>
+    <section id="scoring" class="panel extra" aria-label="Scoring a turn" hidden>
+      <div class="columns">
+        <article>
+          <h2>One verdict for the full reply</h2>
+          <div class="copy">{{SCORE}}</div>
+          <p class="callout"><strong>Missing audio</strong> If speech was expected and the system returned silence, flag the missing reply. If capture failed, request a new recording. Neither counts as a pass.</p>
+        </article>
+        <aside class="side">
+          <h3>Review order</h3>
+          <ol class="sequence">
+            <li><strong>Pronunciation.</strong> Compare the audio with the <a href="#1">pronunciation guide</a>. Replay as often as you need.</li>
+            <li><strong>Intelligibility.</strong> Think back to <a href="#2">clarity and effort</a> when you first listened.</li>
+            <li><strong>Meaning.</strong> Decide <a href="#3">what a driver could understand and do</a>.</li>
+            <li><strong>Impact.</strong> Mark the affected audio and assess the <a href="#impact">consequence</a>.</li>
+          </ol>
+          <h3>Automatic checks</h3>
+          <p>Review <a href="#programmatic">whole-reply measurements</a> separately. They do not supply the answers to these questions.</p>
+        </aside>
+      </div>
+    </section>
+    <section id="impact" class="panel extra" aria-label="Severity and notes" hidden>
+      <div class="columns">
+        <article><h2>How much could the error matter?</h2><div class="copy">{{IMPACT}}</div></article>
+        <aside class="side">
+          <h3>What the checks missed</h3>
+          <div class="marginCopy">{{EXTRA}}</div>
+          <h3>When several checks fail</h3>
+          <p>If one part of the recording affects several answers, use the same span for each. Count the turn once.</p>
+          <a class="textLink" href="#scoring">See how a turn counts <span aria-hidden="true">→</span></a>
+        </aside>
+      </div>
+    </section>
+  </main>
+</div>
+<script id="book" type="application/json">{{BOOK}}</script>
+<script id="recordings" type="application/json">{{CLIPS}}</script>
+<iframe id="taskFrame" title="Annotate a spoken reply" srcdoc="{{ANNOTATION}}" hidden></iframe>
+<script>{{SCRIPT}}</script>
+</body>
+</html>

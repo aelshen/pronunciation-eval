@@ -1,0 +1,20 @@
+# Personal inputs, downloaded models and local results
+.local-backups/
+.venv/
+.env
+.env.*
+*.key
+__pycache__/
+*.py[cod]
+.DS_Store
+.pytest_cache/
+models/
+reviews/
+runs/
+reports/turns/*
+!reports/turns/review-one.html
+reports/demo/pilot-*/
+reports/private/
+*.jsonl.download
+*.log
+data/reading_study/sample.jsonl

@@ -1,0 +1,103 @@
+# One spelling, two pronunciations. The wrong forms for a row are the other senses of the same word.
+# Pairs that differ only in stress (subject, permit, import) are left out: the audio scorer cannot hear stress.
+# word | sense | part of speech | accepted (ARPAbet; alternatives after ;) | how common this reading is | what differs | what settles it | cue position | sentence, target in [brackets]
+read | present | verb | R IY1 D | balanced | vowel | syntax | before | I will [read] the message to you now.
+read | present | verb | R IY1 D | balanced | vowel | syntax | before | Do you want me to [read] it aloud?
+read | past | verb | R EH1 D | balanced | vowel | meaning | after | You [read] that message yesterday.
+read | past | verb | R EH1 D | balanced | vowel | syntax | before | I have [read] all of your new messages.
+lead | guide | verb | L IY1 D | common | vowel | syntax | before | This road will [lead] you to the highway.
+lead | guide | adjective | L IY1 D | common | vowel | meaning | after | The [lead] vehicle is two miles ahead.
+lead | metal | noun | L EH1 D | rare | vowel | meaning | after | Signs warn that [lead] paint was found in the garage.
+lead | metal | noun | L EH1 D | rare | vowel | meaning | before | Old pipes in that building contain [lead].
+live | reside | verb | L IH1 V | common | vowel | syntax | before | Your parents [live] ten minutes from here.
+live | reside | verb | L IH1 V | common | vowel | syntax | before | Where does Maria [live]?
+live | happening now | adjective | L AY1 V | rare | vowel | meaning | after | Showing [live] traffic for your route.
+live | happening now | adjective | L AY1 V | rare | vowel | meaning | after | The game is on [live] radio right now.
+lives | resides | verb | L IH1 V Z | common | vowel | syntax | before | Sam [lives] near the next exit.
+lives | plural of life | noun | L AY1 V Z | rare | vowel | meaning | before | Seat belts save [lives].
+wind | moving air | noun | W IH1 N D | common | vowel | syntax | before | Strong [wind] is expected on the bridge.
+wind | moving air | noun | W IH1 N D | common | vowel | syntax | before | The [wind] will pick up after noon.
+wind | turn | verb | W AY1 N D | rare | vowel | syntax | before | Please [wind] the cable back onto the reel.
+wind | turn | verb | W AY1 N D | rare | vowel | syntax | before | The road will [wind] through the hills for five miles.
+tear | from crying | noun | T IH1 R | balanced | vowel | meaning | after | That song brings a [tear] to my eye.
+tear | rip | verb | T EH1 R | balanced | vowel | syntax | before | Be careful not to [tear] the parking ticket.
+tear | rip | noun | T EH1 R | balanced | vowel | meaning | after | There is a [tear] in the back seat cover.
+bass | low sound | noun | B EY1 S | common | vowel | meaning | after | Turn up the [bass] on the speakers.
+bass | low sound | noun | B EY1 S | common | vowel | meaning | after | Play some [bass] guitar music.
+bass | fish | noun | B AE1 S | rare | vowel | meaning | after | Navigate to the [bass] fishing pier.
+bass | fish | noun | B AE1 S | rare | vowel | meaning | after | He caught a large [bass] at the lake.
+bow | front of a ship | noun | B AW1 | balanced | vowel | meaning | after | Parking is near the [bow] of the ferry.
+bow | ribbon or archery | noun | B OW1 | balanced | vowel | meaning | after | Navigate to the [bow] and arrow range.
+bow | ribbon or archery | noun | B OW1 | balanced | vowel | meaning | before | The gift is wrapped with a red [bow].
+wound | injury | noun | W UW1 N D | common | vowel | syntax | before | Apply pressure to the [wound] and call for help.
+wound | past of wind | verb | W AW1 N D | rare | vowel | syntax | before | The road [wound] along the coast for miles.
+close | shut | verb | K L OW1 Z | common | voicing | syntax | before | Please [close] the rear door.
+close | shut | verb | K L OW1 Z | common | voicing | syntax | before | What time does the pharmacy [close]?
+close | near | adjective | K L OW1 S | common | voicing | syntax | before | The nearest charger is very [close].
+close | near | adjective | K L OW1 S | common | voicing | meaning | after | Stay [close] to the right lane.
+use | verb | verb | Y UW1 Z | common | voicing | syntax | before | You can [use] the express lane.
+use | noun | noun | Y UW1 S | common | voicing | syntax | before | This lane is for bus [use] only.
+house | noun | noun | HH AW1 S | common | voicing | syntax | before | Navigate to my mother's [house].
+house | verb | verb | HH AW1 Z | rare | voicing | syntax | before | The new garage can [house] two hundred cars.
+excuse | verb | verb | IH0 K S K Y UW1 Z | common | voicing | syntax | before | Please [excuse] the interruption.
+excuse | noun | noun | IH0 K S K Y UW1 S | common | voicing | syntax | before | Traffic is no [excuse] for being late.
+minute | sixty seconds | noun | M IH1 N AH0 T | common | stress | syntax | before | You will arrive in one [minute].
+minute | sixty seconds | noun | M IH1 N AH0 T | common | stress | syntax | before | Wait a [minute] before starting again.
+minute | tiny | adjective | M AY0 N UW1 T ; M AY0 N Y UW1 T | rare | stress | meaning | after | There is a [minute] crack in the glass.
+minute | tiny | adjective | M AY0 N UW1 T ; M AY0 N Y UW1 T | rare | stress | meaning | before | The difference in arrival time is [minute].
+dove | bird | noun | D AH1 V | balanced | vowel | syntax | before | A [dove] is sitting on the hood.
+dove | past of dive | verb | D OW1 V | balanced | vowel | syntax | before | The temperature [dove] below freezing overnight.
+desert | dry land | noun | D EH1 Z ER0 T | common | stress | syntax | before | The highway crosses the [desert] for ninety miles.
+desert | abandon | verb | D IH0 Z ER1 T | rare | stress | syntax | before | Do not [desert] your vehicle on the shoulder.
+present | gift or here | noun | P R EH1 Z AH0 N T | common | stress | syntax | before | Remember to buy a birthday [present].
+present | gift or here | adjective | P R EH1 Z AH0 N T | common | stress | syntax | before | No alerts are [present] on your route.
+present | show | verb | P R IY0 Z EH1 N T ; P R IH0 Z EH1 N T ; P ER0 Z EH1 N T | rare | stress | syntax | before | Please [present] your ticket at the gate.
+present | show | verb | P R IY0 Z EH1 N T ; P R IH0 Z EH1 N T ; P ER0 Z EH1 N T | rare | stress | syntax | before | You [present] at the conference at nine.
+record | noun | noun | R EH1 K ER0 D | common | stress | syntax | before | Your service [record] is up to date.
+record | noun | adjective | R EH1 K ER0 D | common | stress | syntax | before | That was a [record] high temperature.
+record | verb | verb | R IH0 K AO1 R D ; R AH0 K AO1 R D ; R IY0 K AO1 R D | common | stress | syntax | before | Do you want to [record] a voice memo?
+record | verb | verb | R IH0 K AO1 R D ; R AH0 K AO1 R D ; R IY0 K AO1 R D | common | stress | syntax | before | The dash camera will [record] the trip.
+object | thing | noun | AA1 B JH EH0 K T ; AA1 B JH IH0 K T | common | stress | syntax | before | There is an [object] in the road ahead.
+object | protest | verb | AH0 B JH EH1 K T | rare | stress | syntax | before | Nobody will [object] if you take the scenic route.
+project | noun | noun | P R AA1 JH EH0 K T ; P R AA1 JH IH0 K T | common | stress | syntax | before | A road [project] is causing delays.
+project | verb | verb | P R AH0 JH EH1 K T | rare | stress | syntax | before | The display can [project] directions onto the glass.
+produce | fruit and vegetables | noun | P R OW1 D UW0 S ; P R AA1 D UW0 S | rare | stress | meaning | before | The market has fresh [produce].
+produce | make | verb | P R AH0 D UW1 S | common | stress | syntax | before | Hard braking can [produce] a burning smell.
+refuse | decline | verb | R IH0 F Y UW1 Z ; R AH0 F Y UW1 Z ; R IY0 F Y UW1 Z | common | stress | syntax | before | The gate may [refuse] an expired pass.
+refuse | garbage | noun | R EH1 F Y UW2 S ; R EH1 F Y UW2 Z | rare | stress | meaning | after | Turn left after the [refuse] collection center.
+content | what is inside | noun | K AA1 N T EH0 N T | common | stress | syntax | before | This station has explicit [content].
+content | satisfied | adjective | K AH0 N T EH1 N T | rare | stress | syntax | before | The kids seem [content] in the back seat.
+contract | agreement | noun | K AA1 N T R AE2 K T | common | stress | syntax | before | Your lease [contract] ends in March.
+contract | shrink | verb | K AH0 N T R AE1 K T | rare | stress | syntax | before | Metal parts [contract] in cold weather.
+conduct | carry out | verb | K AH0 N D AH1 K T | common | stress | syntax | before | Technicians will [conduct] a safety inspection.
+conduct | behavior | noun | K AA1 N D AH0 K T | rare | stress | syntax | before | The officer praised your safe [conduct].
+perfect | adjective | adjective | P ER1 F IH0 K T | common | stress | syntax | before | The weather is [perfect] for a drive.
+perfect | verb | verb | P ER0 F EH1 K T | rare | stress | syntax | before | Practice helps you [perfect] parallel parking.
+entrance | way in | noun | EH1 N T R AH0 N S | common | stress | syntax | before | The parking [entrance] is on Fifth Street.
+entrance | delight | verb | EH0 N T R AE1 N S ; IH0 N T R AE1 N S | rare | stress | syntax | before | The coastal views will [entrance] you.
+estimate | noun | noun | EH1 S T AH0 M AH0 T | common | ending | syntax | before | The repair [estimate] is four hundred dollars.
+estimate | verb | verb | EH1 S T AH0 M EY2 T | common | ending | syntax | before | I [estimate] you will arrive by noon.
+separate | adjective | adjective | S EH1 P R AH0 T ; S EH1 P ER0 AH0 T ; S EH1 P ER0 IH0 T | common | ending | syntax | before | Trucks must use a [separate] lane.
+separate | verb | verb | S EH1 P ER0 EY2 T | common | ending | syntax | before | The two lanes [separate] after the tunnel.
+alternate | adjective | adjective | AO1 L T ER0 N AH0 T | common | ending | syntax | before | I found an [alternate] route.
+alternate | verb | verb | AO1 L T ER0 N EY2 T | rare | ending | syntax | before | Drivers [alternate] at the stop sign.
+resume | continue | verb | R IH0 Z UW1 M ; R IY0 Z UW1 M ; R AH0 Z UW1 M | common | stress | syntax | before | Should I [resume] navigation?
+resume | continue | verb | R IH0 Z UW1 M ; R IY0 Z UW1 M ; R AH0 Z UW1 M | common | stress | syntax | before | The music will [resume] after the call.
+resume | job summary | noun | R EH1 Z AH0 M EY2 | rare | stress | meaning | after | Email my [resume] to the hiring manager.
+resume | job summary | noun | R EH1 Z AH0 M EY2 | rare | stress | meaning | after | Your [resume] is attached to the message.
+polish | shine | noun | P AA1 L IH0 SH | common | vowel | capital letter | before | Add car [polish] to my shopping list.
+polish | from Poland | adjective | P OW1 L IH0 SH | rare | vowel | capital letter | before | Find a [Polish] restaurant nearby.
+buffet | meal | noun | B AH0 F EY1 | common | stress | meaning | before | Find a breakfast [buffet] near the hotel.
+buffet | strike | verb | B AH1 F AH0 T | rare | stress | syntax | before | Strong gusts may [buffet] the car on the bridge.
+console | panel | noun | K AA1 N S OW0 L | common | stress | syntax | before | Your phone is in the center [console].
+console | comfort | verb | K AH0 N S OW1 L | rare | stress | syntax | before | She tried to [console] the crying baby.
+progress | noun | noun | P R AA1 G R EH2 S ; P R AA1 G R AH0 S | common | stress | syntax | before | Trip [progress] is shown on the display.
+progress | verb | verb | P R AH0 G R EH1 S | rare | stress | syntax | before | Delays will ease as you [progress] north.
+combine | merge | verb | K AH0 M B AY1 N | common | stress | syntax | before | I can [combine] both stops into one trip.
+combine | harvester | noun | K AA1 M B AY0 N | rare | stress | syntax | before | A [combine] is blocking the farm road.
+coordinate | noun | noun | K OW0 AO1 R D AH0 N AH0 T | common | ending | syntax | before | Enter the next [coordinate] for the survey point.
+coordinate | verb | verb | K OW0 AO1 R D AH0 N EY2 T | common | ending | syntax | before | I will [coordinate] the times with the school.
+mobile | movable | adjective | M OW1 B AH0 L | common | stress | capital letter | after | Your [mobile] phone is connected.
+mobile | city in Alabama | noun | M OW0 B IY1 L ; M OW1 B IY2 L | rare | stress | capital letter | after | Navigate to [Mobile], Alabama.
+reading | measurement | noun | R IY1 D IH0 NG | common | vowel | capital letter | before | The tire pressure [reading] is low.
+reading | city in Pennsylvania | noun | R EH1 D IH0 NG | rare | vowel | capital letter | after | Take the exit for [Reading], Pennsylvania.

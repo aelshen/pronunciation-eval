@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review one reply · In-car speech</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#183339;background:#f6f7f3;font:16px/1.45 system-ui,sans-serif;--green:#006c60;--line:#d4dfda}header{background:#163e41;color:white;padding:16px max(4vw,calc((100vw - 1140px)/2));display:flex;justify-content:space-between;align-items:center}header strong{font:22px Georgia}header span{font-size:14px;color:#e5f2ef}main{max-width:1140px;width:92%;margin:4vh auto}button,select{font:inherit;font-size:14px;font-weight:600;cursor:pointer;background:white;color:inherit;border:1px solid #aec1bb;border-radius:7px;min-height:39px;padding:7px 14px}button:hover{background:#ebf5ef}button:focus-visible,select:focus-visible,svg:focus-visible{outline:3px solid #c78222;outline-offset:2px}.primary,.selected{color:white;background:var(--green);border-color:var(--green)}.primary:hover,.selected:hover{background:#084f47}nav{display:flex;gap:8px;margin-bottom:22px}nav button{flex:1;text-align:left;background:transparent;border:0;border-bottom:3px solid #ccd8d4;color:#526565;border-radius:0;padding:10px;font-size:16px}nav button.current{color:var(--green);border-color:var(--green)}nav b{display:inline-grid;place-items:center;width:26px;height:26px;background:#e3ece7;border-radius:50%;margin-right:8px}.current b{background:var(--green);color:white}section{display:grid;grid-template-columns:minmax(0, .93fr) minmax(0,1.24fr);gap:22px;align-items:start}article,aside{padding:24px;background:white;border:1px solid var(--line);border-radius:12px;min-width:0}aside{position:sticky;top:18px}.eyebrow{font-size:12px;color:var(--green);font-weight:700;letter-spacing:.09em;text-transform:uppercase}h1,h2{font:normal 32px/1.2 Georgia;margin:6px 0 16px}h2{font-size:26px;margin-bottom:22px}p{margin:7px 0}small,.help{font-size:14px;color:#50686b}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.spread{justify-content:space-between}#wave{background:#ecf4f0;display:block;width:100%;height:106px;border-radius:8px;touch-action:none;cursor:crosshair;user-select:none;margin:10px 0 4px}.clock{font-size:13px;color:#476467;font-variant-numeric:tabular-nums}.quiet{border:0;background:transparent;color:var(--green);padding:4px 6px}.help{margin:14px 0}#ref{border-top:1px solid var(--line);padding-top:17px;margin-top:20px;font-size:15px}#forms{font-size:18px}#actions{margin-top:10px}.question{padding:16px 0;border-top:1px solid var(--line)}.prompt{font-weight:600;line-height:1.42;margin-bottom:11px}.prompt b{color:var(--green);margin-right:10px;font-size:14px}.options button{min-width:64px}footer{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}#status{margin-top:12px;font-size:14px;color:#834225}#status:empty{display:none}.detail{margin-top:12px;background:#f5f7f4;border-radius:8px;padding:10px}.detail p{font-size:14px;margin:0 0 6px}.detail select,.detail button{font-size:13px;padding:5px 8px;min-height:34px}.chip{margin-bottom:5px}.chip .quiet{color:#843e2d}.time{font-variant-numeric:tabular-nums}#selection{margin-top:8px}.focus{outline:2px solid #bc7c16}
+@media(max-width:850px){section{grid-template-columns:1fr;gap:12px}aside{position:static}article,aside{padding:17px}nav button{font-size:13px;padding:6px 1px;text-align:center}nav b{display:grid;margin:0 auto 4px}nav{margin-bottom:14px}main{margin:14px auto}h1,h2{font-size:24px;margin-bottom:12px}#wave{height:80px}header strong{font-size:18px}.options button{padding:7px 10px}.row{gap:6px}#ref{margin-top:12px;padding-top:10px}.help{margin:7px 0}}
+header{padding:12px 3%}main{width:100%;max-width:none;padding:0 3%;margin:12px 0 28px}nav{margin-bottom:12px}
+section{display:block}aside{position:static;padding:16px 20px;margin-bottom:14px}article{padding:16px 20px}
+.context{display:flex;justify-content:space-between;align-items:center;gap:14px;margin-bottom:12px}
+h2{margin:4px 0 0}#ref{border:none;margin:0;padding:0;text-align:right}#ref p{display:inline;margin-left:8px;font-size:14px}#ref .eyebrow{display:inline-block;letter-spacing:.05em}#hint{display:block!important}
+#wave{height:116px;width:100%;margin:6px 0;overflow:visible;outline-offset:4px}#bars,#cursor{pointer-events:none}
+#regions .edge{cursor:ew-resize;outline:none}#regions .edge:focus-visible .handle{stroke:#14393c;stroke-width:2;vector-effect:non-scaling-stroke}
+#regions .body{cursor:pointer}.transport{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:10px}#actions,#selection{margin:0}.help{font-size:13px;margin:7px 0 0}
+.spanLabel{font-size:13px;font-variant-numeric:tabular-nums;padding:5px 10px;min-height:35px}.activeSpan{background:#fff0cd;border-color:#b16316;color:#743b09}
+#delete{color:#983c26}.time{font-size:14px}.chip button{font-variant-numeric:tabular-nums}article h1{font-size:25px;margin:2px 0 12px}
+@media(min-width:1050px){.question{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:12px 0}.question .detail{grid-column:1/-1;margin:0}.prompt{margin:0}.options{justify-content:flex-end}footer{padding-top:12px}}
+@media(max-width:750px){.context{display:block}#ref{text-align:left;margin-top:8px}#ref p{margin:0 0 0 5px}#hint{margin:0!important}#wave{height:96px}article,aside{padding:14px}nav{margin-bottom:10px}#selection{gap:5px}.transport{gap:6px}.spanLabel{padding:5px 7px}}
+.prompt{display:flex;align-items:center;gap:8px}.prompt b{flex:none;margin:0}.guideBtn{border:1px solid #98b9b3;flex:none;border-radius:50%;width:23px;height:23px;min-height:0;padding:0;color:var(--green);font-size:14px;line-height:1;display:inline-grid;place-items:center}.guideBtn:hover,.guideBtn[aria-expanded=true]{background:var(--green);color:white}
+#helpBox{position:fixed;z-index:50;width:min(560px,calc(100vw - 24px));padding:14px 16px;border-radius:12px;border:1px solid #a6c0bb;box-shadow:0 7px 28px #16333928;background:white;font-size:14px;max-height:calc(100dvh - 28px);overflow:auto}
+#helpBox[hidden]{display:none}#helpBox .label{font-weight:700;color:var(--green);font-size:15px}#helpBox button{min-height:26px;padding:2px 6px}#closeTip{font-size:22px;line-height:1}
+#helpBox table{width:100%;border-collapse:collapse;line-height:1.36;margin:7px 0}#helpBox td{padding:8px 5px;border-top:1px solid var(--line);vertical-align:top}#helpBox td:first-child{min-width:94px;font-weight:650;color:#304c4e}#helpBox tr.active{background:#e3f1ed}#helpBox tr.active td:first-child{color:var(--green)}
+#helpBox #openGuide{margin-top:2px;padding-left:0}#helpBox #openGuide:hover{text-decoration:underline}
+@media(max-width:650px){#helpBox{font-size:13px}#helpBox td:first-child{min-width:70px}#helpBox td{padding:6px 4px}.prompt{align-items:start}}
+.reviewScope{margin:0 0 14px;padding:10px 14px;background:#eef6f3;border-left:3px solid var(--green);font-size:15px;line-height:1.5}
+.reviewScope strong{color:#075e55}
+.reviewNav{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:24px;background:#f6f7f3;padding:8px 0 11px}
+.reviewNav nav{flex:1;min-width:0;margin:0}.navActions{display:flex;gap:8px}.navActions button{white-space:nowrap;min-width:94px}.navActions #next button{width:146px}
+#back button:disabled{opacity:.45;cursor:default;background:white}
+main{margin-top:0}#wave{scroll-margin-top:145px}
+#status:not(:empty){background:#fff5dd;padding:8px 14px;margin:0 0 8px}
+.spanUnit{display:inline-flex;align-items:stretch;border:1px solid #a3b9b3;border-radius:7px;overflow:hidden;background:white}
+.spanUnit button{background:transparent;border:0;border-radius:0;min-height:36px;padding:5px 8px}
+.spanUnit button:hover{background:#e1eeea}.spanUnit button:focus-visible{outline-offset:-3px}
+.spanUnit.current{background:#fff2d5;border-color:#b56b23;color:#753906}
+.spanUnit .spanLabel{border-inline:1px solid #d0dcd7}.spanUnit .delSpan{color:#873c24;display:grid;place-items:center}.spanUnit .delSpan:hover{background:#fbe3d8}
+.spanUnit .playSpan{color:#006c60;min-width:34px}
+#selection{display:contents}.transport{gap:8px}
+.detail{background:#f3f7f5;padding:14px 16px;min-width:0;border-radius:9px}.detail .row{gap:6px}
+.fields{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:13px 24px}
+.entry+.entry{margin-top:14px;border-top:1px solid #c9dcd6;padding-top:14px}
+.fieldLabel,.writeField{display:block;font-size:14px;font-weight:650;color:#244448}.fieldLabel{margin-bottom:7px}
+.writeField textarea{display:block;width:100%;margin-top:6px;resize:vertical;padding:9px 11px;border-radius:6px;border:1px solid #a1b7b1;color:var(--ink,#17353b);background:white;font:normal 15px/1.4 system-ui,sans-serif}
+.writeField textarea:focus{outline:2px solid #007368;outline-offset:1px}
+.detail .word,.detail .attach{font-size:14px;font-weight:500}.detail .word[aria-pressed=true],.detail .attach[aria-pressed=true]{background:#006c60;color:white;border-color:#006c60}
+.detail .word:hover,.detail .attach:hover{border-color:#006c60}.detail .special{border-style:dashed}
+.detail .quiet{padding:4px 6px;min-height:28px}.detail .removeEntry{color:#903e2b}.detail .subrow{margin-top:9px}
+.detail select{max-width:100%}.detail .audioNote{display:block;font-size:13px;margin-top:6px}
+#extras{border-top:1px solid var(--line);padding-top:16px;margin-top:5px}#extras .writeField{margin-bottom:12px}#extras summary{cursor:pointer;font-size:14px;color:var(--green);font-weight:600;margin-bottom:10px}
+@media(max-width:970px){.reviewNav{gap:10px}.reviewNav nav button{font-size:14px;padding-inline:3px}.navActions button{min-width:74px;padding-inline:8px}.navActions #next button{width:138px}.fields{grid-template-columns:1fr}}
+@media(max-width:760px){.reviewNav{display:block}.reviewNav nav button{font-size:12px}.navActions{justify-content:space-between;margin-top:8px}.reviewNav nav b{display:none}.reviewNav nav button{height:48px;line-height:1.2}.navActions button{min-height:34px}#selection .spanUnit{max-width:100%}.detail{padding:12px}.reviewNav{padding-top:4px}#wave{scroll-margin-top:190px}}
+[hidden]{display:none!important}
+#batch{align-items:center;display:flex;flex-wrap:wrap;gap:8px 15px;padding:6px 0 8px;border-bottom:1px solid var(--line);font-size:14px}
+#batch input,#batch select,#batch button{font:inherit;min-height:34px;padding:6px 10px;border:1px solid #aec1bb;background:white;border-radius:6px;color:inherit}
+#batch input{width:10em;margin-left:7px}#batch label{margin-left:auto}#batch select{font-weight:600}
+#batch button{color:var(--green);font-weight:650}#batch button:disabled{cursor:default;color:#637674;background:#f1f4f1}
+#batch button:enabled:hover{background:#e3f1ed}#batch #count{font-variant-numeric:tabular-nums}
+#place{color:#436761;font-size:14px;margin:5px 0 0}
+@media(max-width:770px){#batch{gap:6px;justify-content:space-between;font-size:13px}#batch label{margin-left:0}#batch input{width:7.5em}#batch select,#batch button{padding-inline:6px}}
+</style>
+
+<main>
+<div id="batch" hidden>
+<select id="reply" aria-label="Choose a reply"></select><span id="count" role="status"></span>
+<label>Reviewer code<input id="who" autocomplete="off" maxlength="60" placeholder="Your code"></label>
+<button id="export" disabled>Download completed</button>
+</div>
+<div class="reviewNav"><nav aria-label="Rubric parts"></nav><div class="navActions"><div id="back"></div><div id="next"></div></div></div>
+<div id="status" role="status"></div>
+<section>
+<aside>
+<p class="reviewScope"><strong>Evaluate the entire spoken reply.</strong> Check every word, including those outside the pronunciation guide. Mark each error on the waveform.</p>
+<div class="context"><div>
+<div class="eyebrow">Transcript · Source script</div>
+<h2 id="transcript"></h2><p id="place" hidden></p></div><div id="ref"><div class="eyebrow">Pronunciation guide</div><p id="forms"></p><p id="hint"></p></div>
+</div>
+<div class="row spread"><strong>Recording</strong><span class="clock" id="time"></span></div>
+<svg id="wave" viewBox="0 0 500 100" preserveAspectRatio="none" role="slider" aria-label="Seek in recording. Drag or shift plus arrow keys to select a span." tabindex="0" aria-valuemin="0">
+<path stroke="#007367" stroke-width=".93" id="bars" fill="none"/>
+<g id="regions"></g>
+<path id="cursor" d="M0 0V100" stroke="#14393c" stroke-width="3"/>
+</svg>
+<div class="transport"><div class="row" id="actions"><button class="primary" id="play">▶ Play</button><button id="again">↺ Replay</button></div>
+<div class="row" id="selection"></div></div>
+<p class="help" id="tip">Click to seek or drag across the waveform to select a problem. You can play the recording as often as you like.</p>
+</aside>
+<article>
+<div class="eyebrow" id="part"></div><h1 id="title"></h1>
+<div id="questions"></div>
+<div id="extras" hidden></div>
+</article>
+</section>
+</main>
+<div id="helpBox" role="dialog" aria-labelledby="tipTitle" hidden>
+<div class="row spread"><span id="tipTitle" class="label"></span><button class="quiet" id="closeTip" aria-label="Close guide">×</button></div>
+<div id="table"></div>
+<button class="quiet" id="openGuide">Open full rubric →</button>
+</div>
+<script id="payload" type="application/json">__TASK__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),payload=JSON.parse($("payload").textContent);
+const guide=JSON.parse(parent.document.getElementById("book").textContent).checks;
+const questions=Object.fromEntries(Object.entries(guide).map(([id,v])=>[id,v.question]));
+const tasks=payload.tasks||[payload],batch=Boolean(payload.tasks);
+const audio=new Audio(),wave=$("wave"),parts=["Pronunciation accuracy","Intelligibility","Clarity of meaning"];
+let d,ref,len,minSpan,transcript,words,answers,marks,notes,extras,spans;
+let current=-1,waiting=null,part=0,range=null,drag=null,stopAt=null,frame=0,sequence=0;
+const drafts=tasks.map(()=>({answers:{},marks:{},notes:{},extras:{},spans:[],sequence:0,part:0}));
+const storageKey="speech-review:"+tasks.map(t=>t.turn).join(".");
+const fmt=t=>t.toFixed(2)+" s", textRange=r=>fmt(r[0])+" – "+fmt(r[1]);
+const make=(tag,txt,style)=>{let e=document.createElement(tag);e.textContent=txt;if(style)e.className=style;return e};
+function btn(txt,fn,css){const b=make("button",txt,css);b.onclick=fn;return b}
+function fullText(t){return t.ref.prefix+t.ref.target+t.ref.suffix}
+function tokens(text){
+ return Array.from(text.matchAll(/\S+/gu),(m,i)=>({index:i,text:m[0],start:m.index,end:m.index+m[0].length}));
+}
+function done(s){return Object.keys(questions).every(k=>s.answers[k])}
+function remember(){
+ if(!batch||current<0)return;
+ Object.assign(drafts[current],{part,sequence,selected:range?.id});
+ // A draft belongs to this tab. Only the reviewer can download it.
+ try{
+  const json=JSON.stringify({drafts,current,who:$("who").value},(k,v)=>
+   Array.isArray(v)&&Number.isInteger(v.id)?{bounds:[...v],spanID:v.id}:v);
+  sessionStorage.setItem(storageKey,json);
+ }catch{/* In private windows storage may be unavailable. Keep the in-memory draft. */}
+}
+function restore(){
+ if(!batch)return 0;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(storageKey));
+  if(!saved||saved.drafts.length!==tasks.length)return 0;
+  for(const state of saved.drafts){
+   state.spans=state.spans.map(v=>Object.assign(v.bounds,{id:v.spanID}));
+   for(const list of Object.values(state.marks))for(const issue of list){
+    issue.spans=issue.spans.map(v=>state.spans.find(r=>r.id===v.spanID)).filter(Boolean);
+   }
+  }
+  drafts.splice(0,drafts.length,...saved.drafts);
+  $("who").value=saved.who;
+  return saved.current;
+ }catch{return 0}
+}
+function updateBatch(){
+ if(!batch)return;
+ const completed=drafts.filter(done).length;
+ $("count").textContent=completed+" of "+tasks.length+" completed";
+ $("export").disabled=!completed;
+ drafts.forEach((state,i)=>{
+  $("reply").options[i].text="Reply "+(i+1)+" of "+tasks.length+(done(state)?" ✓":"");
+ });
+ remember();
+}
+function loadReply(i,panel){
+ remember();
+ cancelAnimationFrame(frame);audio.pause();stopAt=null;drag=null;waiting=null;
+ current=i;d=tasks[i];ref=d.ref;len=d.duration;minSpan=Math.min(.025,len);
+ const state=drafts[i];
+ ({answers,marks,notes,extras,spans,sequence}=state);
+ part=panel??state.part;range=spans.find(r=>r.id===state.selected)||null;
+ transcript=fullText(d);words=tokens(transcript);
+ $("transcript").textContent=transcript;
+ $("forms").textContent=ref.target+"   /"+ref.forms.join("/, /")+"/";
+ $("hint").textContent=ref.hint;
+ $("place").hidden=!d.context?.region;
+ $("place").textContent=d.context?.region?"Driver’s location · "+d.context.region:"";
+ $("bars").setAttribute("d",d.wave.map((v,j)=>"M"+(j+.5)*500/d.wave.length+" "+(50-v*.43)+"v"+Math.max(1,v*.86)).join(""));
+ wave.setAttribute("aria-valuemax",len.toFixed(3));
+ $("extras").replaceChildren();$("status").textContent="";$("play").textContent="▶ Play";
+ $("reply").value=String(current);
+ audio.src="data:audio/wav;base64,"+d.audio;
+ selection();position();window.scrollTo(0,0);
+}
+function position(){
+ const t=Math.min(audio.currentTime,len);
+ $("cursor").setAttribute("transform","translate("+(t/len*500)+",0)");
+ $("time").textContent=fmt(t)+" / "+fmt(len);wave.setAttribute("aria-valuenow",t.toFixed(3));
+}
+function tick(){if(stopAt!==null&&audio.currentTime>=stopAt){audio.pause();audio.currentTime=stopAt;stopAt=null}
+ position();if(!audio.paused)frame=requestAnimationFrame(tick)}
+function start(t=0,end=null){
+ cancelAnimationFrame(frame);stopAt=end;audio.currentTime=t;
+ audio.play().then(()=>{cancelAnimationFrame(frame);tick()}).catch(e=>{if(e.name!=="AbortError")$("status").textContent="Playback failed. Try Replay."});
+}
+audio.onplay=()=>$("play").textContent="Ⅱ Pause";
+audio.onpause=()=>{$("play").textContent="▶ Play";position()};
+audio.onended=()=>{stopAt=null;position()};audio.onseeked=position;
+$("play").onclick=()=>audio.paused?start(audio.ended?0:audio.currentTime):audio.pause();
+$("again").onclick=()=>start();
+function svg(tag,attr){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",tag);
+ for(const [k,v] of Object.entries(attr))el.setAttribute(k,v);
+ return el;
+}
+
+function clamp(t,a=0,b=len){return Math.max(a,Math.min(t,b))}
+function newSpan(a,b){
+ const r=[Math.min(a,b),Math.max(a,b)];r.id=++sequence;spans.push(r);return r;
+}
+function resize(r,edge,t){r[edge]=edge?clamp(t,r[0]+minSpan,len):clamp(t,0,r[1]-minSpan)}
+function paint(){
+ const layer=$("regions"),px=500/wave.getBoundingClientRect().width;
+ layer.replaceChildren();
+ const ordered=spans.filter(r=>r!==range);if(range)ordered.push(range);
+ for(const r of ordered){
+  const x=r[0]*500/len,w=(r[1]-r[0])*500/len,active=r===range;
+  const fill=svg("rect",{class:"body","data-span":r.id,x,y:0,width:w,height:100,fill:active?"#f5b545":"#68a4ca","fill-opacity":active?".41":".34"});
+  layer.append(fill);
+  const color=active?"#a95208":"#23648a";
+  for(const side of [0,1]){
+   const t=x+w*side;
+   const g=svg("g",{class:"edge","data-span":r.id,"data-side":side,role:"slider",tabindex:0,
+    "aria-label":"Span "+r.id+(side?" end":" start"),"aria-valuemin":0,"aria-valuemax":len,
+    "aria-valuenow":r[side].toFixed(3),transform:"translate("+t+" 0)"});
+   const half=Math.min(12*px,w/2);
+   g.append(svg("rect",{x:side?-half:-12*px,y:0,width:12*px+half,height:100,fill:"transparent"}),
+     svg("path",{d:"M0 0V100",stroke:color,"stroke-width":2,"vector-effect":"non-scaling-stroke"}));
+   const y=side?58:16;
+   g.append(svg("rect",{class:"handle",x:-6*px,y,width:12*px,height:26,rx:3*px,fill:color}),
+    svg("path",{d:"M0 "+(y+6)+"v14",stroke:"white","stroke-width":2,"vector-effect":"non-scaling-stroke"}));
+   layer.append(g);
+  }
+ }
+}
+function removeSpan(r){
+ audio.pause();stopAt=null;
+ spans.splice(spans.indexOf(r),1);
+ for(const list of Object.values(marks))for(const issue of list)issue.spans=issue.spans.filter(v=>v!==r);
+ range=spans.at(-1)||null;selection();
+}
+function selection(){
+ paint();$("selection").replaceChildren();
+ for(const r of spans){
+  const unit=make("div","","spanUnit"+(r===range?" current":""));
+  const play=btn("▶",()=>{range=r;selection();start(...r)},"playSpan");
+  play.title="Play span "+r.id;play.setAttribute("aria-label",play.title);
+  const b=btn("Span "+r.id+" · "+textRange(r),()=>{range=r;selection()},"spanLabel");
+  b.dataset.label=r.id;b.setAttribute("aria-pressed",range===r);b.title="Select span "+r.id;
+  const del=btn("",()=>removeSpan(r),"delSpan");del.title="Delete span "+r.id;del.setAttribute("aria-label",del.title);
+  const icon=svg("svg",{width:16,height:16,viewBox:"0 0 20 20","aria-hidden":"true",fill:"none",stroke:"currentColor","stroke-width":1.6,"stroke-linecap":"round","stroke-linejoin":"round"});
+  icon.append(svg("path",{d:"M3 5h14M7 5V2.5h6V5M5 5l1 12h8l1-12M8.5 8v6M11.5 8v6"}));del.append(icon);
+  unit.append(play,b,del);$("selection").append(unit);
+ }
+ $("tip").textContent=waiting?"Drag to mark the audio for "+waiting.key+". The new span will be added to that answer.":"Drag to add a span. Drag either edge to resize it. Select a span to highlight it.";
+ render();
+}
+function attachNew(r){
+ if(!waiting||!r)return;
+ waiting.issue.spans.push(r);waiting=null;
+}
+function at(e){const b=wave.getBoundingClientRect();return clamp((e.clientX-b.left)/b.width*len)}
+function hit(e){return spans.find(r=>r.id===Number(e.target.closest("[data-span]")?.dataset.span))}
+wave.onpointerdown=e=>{
+ if(e.button!==0||drag)return;
+ const r=hit(e),edge=e.target.closest(".edge"),t=at(e);
+ audio.pause();stopAt=null;wave.setPointerCapture(e.pointerId);
+ drag={id:e.pointerId,prior:range,r,t,edge:edge?Number(edge.dataset.side):null,old:r?[...r]:null};
+ if(r)range=r;
+ if(!edge)audio.currentTime=t;
+};
+function move(e){
+ if(!drag||drag.id!==e.pointerId)return;
+ const t=at(e);
+ if(drag.edge!==null){
+  const side=drag.edge;
+  resize(drag.r,side,drag.old[side]+t-drag.t);
+ }else{
+  if(!drag.created&&Math.abs(t-drag.t)<minSpan)return;
+  if(!drag.created)drag.created=newSpan(drag.t,t);
+  range=drag.created;
+  if(Math.abs(t-drag.t)>=minSpan){range[0]=Math.min(t,drag.t);range[1]=Math.max(t,drag.t)}
+ }
+ paint();
+ const label=$("selection").querySelector('[data-label="'+range.id+'"]');
+ if(label)label.textContent="Span "+range.id+" · "+textRange(range);
+ $("time").textContent=textRange(range);
+}
+wave.onpointermove=move;
+wave.onpointerup=e=>{
+ if(!drag||drag.id!==e.pointerId)return;
+ move(e);attachNew(drag.created);drag=null;selection();position();
+};
+function cancel(){
+ if(!drag)return;
+ if(drag.created){spans.splice(spans.indexOf(drag.created),1);sequence--}
+ if(drag.old)drag.r.splice(0,2,...drag.old);
+ range=drag.prior;drag=null;selection();position();
+}
+wave.onpointercancel=cancel;
+wave.onlostpointercapture=cancel;
+wave.onkeydown=e=>{
+ if(!["ArrowLeft","ArrowRight"].includes(e.key))return;
+ e.preventDefault();audio.pause();const step=e.key==="ArrowRight"?.05:-.05,edge=e.target.closest(".edge");
+ if(edge){
+  range=hit(e);const side=Number(edge.dataset.side);resize(range,side,range[side]+step);selection();
+  wave.querySelector('[data-span="'+range.id+'"][data-side="'+side+'"]').focus();return;
+ }
+ const t=audio.currentTime,n=clamp(t+step);
+ if(e.shiftKey&&Math.abs(n-t)>=minSpan){
+  if(range&&Math.abs(t-range[1])<.01)resize(range,1,n);
+  else if(range&&Math.abs(t-range[0])<.01)resize(range,0,n);
+  else {range=newSpan(t,n);attachNew(range)}
+ }
+ audio.currentTime=n;selection();
+};
+window.addEventListener("resize",paint);
+function go(k){part=k;waiting=null;$("status").textContent="";selection();window.scrollTo(0,0)}
+const prompts={
+ "1.1":"What pronunciation did you hear, and what in the reply calls for a different one?",
+ "1.2":"Which sound was missing, added, changed or distorted?",
+ "1.3":"Which syllable was stressed, and which one should have been?",
+ "2.1":"What was hard to make out on first hearing?",
+ "3.1":"Which parts of the reply don’t make sense together?",
+ "3.2":"What are the two possible meanings, and why does the difference matter?",
+ "3.3":"What would the driver still need to know to act?"
+};
+function textField(label,record,key,rows=2){
+ const wrapper=make("label",label,"writeField"),field=make("textarea","");
+ field.rows=rows;field.value=record[key]||"";field.oninput=()=>record[key]=field.value;
+ wrapper.append(field);return wrapper;
+}
+function newIssue(){return {words:[],scope:"",spans:[],note:"",impact:""}}
+function activate(key,issue){
+ waiting=issue.spans.length?null:{key,issue};
+ selection();
+}
+function detail(key){
+ const block=make("div","","detail"),list=marks[key];
+ list.forEach((issue,i)=>{
+  const entry=make("div","","entry"),fields=make("div","","fields");
+  const loc=make("div"),clip=make("div"),tokens=make("div","","row"),clips=make("div","","row");
+  loc.append(make("div","Which words? Select all that apply.","fieldLabel"),tokens);
+  function toggle(label,active,action,style){
+   const button=btn(label,()=>{action();activate(key,issue)},style);
+   button.setAttribute("aria-pressed",active);return button;
+  }
+  for(const word of words){
+   const selected=issue.words.includes(word.index);
+   tokens.append(toggle(word.text,selected,()=>{
+    issue.scope="";issue.words=selected?issue.words.filter(v=>v!==word.index):[...issue.words,word.index].sort((a,b)=>a-b);
+   },"word"));
+  }
+  for(const [k,label] of [["whole","Whole reply"],["absent","Not in transcript"]]){
+   tokens.append(toggle(label,issue.scope===k,()=>{issue.words=[];issue.scope=issue.scope===k?"":k},"word special"));
+  }
+  clip.append(make("div","Where in the recording?","fieldLabel"),clips);
+  for(const r of spans){
+   const on=issue.spans.includes(r);
+   const b=btn((on?"✓ ":"")+"Span "+r.id+" · "+textRange(r),()=>{
+    issue.spans=on?issue.spans.filter(x=>x!==r):[...issue.spans,r];
+    range=r;waiting=null;selection();
+   },"attach");
+   b.setAttribute("aria-pressed",on);clips.append(b);
+  }
+  clips.append(btn("＋ Draw span",()=>{waiting={key,issue};selection();wave.scrollIntoView({block:"center"});wave.focus({preventScroll:true})},"quiet"));
+  if(waiting?.issue===issue)clip.append(make("small","Drag on the waveform to attach a new span here.","audioNote"));
+  else if(!issue.spans.length&&spans.length)clip.append(make("small","Choose an existing span or draw a new one.","audioNote"));
+  fields.append(loc,clip);
+  const explain=textField(prompts[key],issue,"note");
+  const sev=make("select","");sev.setAttribute("aria-label","Impact of the problem on "+key);
+  ["Impact (optional)","Minor · Still understood","Moderate · Needs a repeat","Major · Could act incorrectly","Critical · Risk of harm"].forEach((label,i)=>sev.add(new Option(label,["","minor","moderate","major","critical"][i])));
+  sev.value=issue.impact;sev.onchange=()=>issue.impact=sev.value;
+  const impact=make("div");impact.append(make("div","Consequence for the driver","fieldLabel"),sev);
+  fields.append(explain,impact);entry.append(fields);
+  if(list.length>1)entry.append(btn("Remove this entry",()=>{if(waiting?.issue===issue)waiting=null;list.splice(i,1);selection()},"quiet removeEntry"));
+  block.append(entry);
+ });
+ block.append(btn("＋ Add another problem",()=>{const issue=newIssue();list.push(issue);activate(key,issue)},"quiet subrow"));
+ return block;
+}
+function otherNote(key,answer){
+ const box=make("div","","detail");
+ const prompt=answer==="Can’t tell"?"What information would help you decide?":key==="3.2"?"Why is there no meaning to compare?":"Why doesn’t this question apply?";
+ box.append(textField(prompt,notes,key+answer));return box;
+}
+function generalNotes(){
+ const box=$("extras");box.hidden=part!==2;
+ if(box.childElementCount)return;
+ box.append(textField("Was there anything else about how the assistant spoke that stood out to you? (optional)",extras,"other"));
+ for(const [key,title,question] of [
+  ["guide_issue","Flag a problem with the guide or context","What is missing or misleading?"],
+  ["safety_concern","Flag a safety concern","What could go wrong for the driver, and why?"]]){
+   const more=make("details");more.append(make("summary",title),textField(question,extras,key));box.append(more);
+ }
+}
+const tip=$("helpBox");
+let showing=null,pinned=false,timer,trigger;
+function hideGuide(){
+ clearTimeout(timer);tip.hidden=true;pinned=false;showing=null;trigger?.setAttribute("aria-expanded","false");
+}
+function later(){if(!pinned){clearTimeout(timer);timer=setTimeout(hideGuide,190)}}
+function explain(key,button,answer,lock=false){
+ if(pinned&&!lock)return;
+ clearTimeout(timer);
+ if(trigger!==button)trigger?.setAttribute("aria-expanded","false");
+ const g=guide[key];
+ pinned=lock;showing=key;trigger=button;trigger.setAttribute("aria-expanded","true");
+ $("tipTitle").textContent=key+" · "+g.name+" · How to decide";
+ $("table").innerHTML=g.decision;
+ // Keep the rubric's answer and decision columns. This task only asks for ratings and spans.
+ $("table").querySelector("thead")?.remove();
+ for(const tr of $("table").querySelectorAll("tr")){
+  tr.cells[2]?.remove();
+  tr.classList.toggle("active",tr.cells[0].textContent===(answer||answers[key]));
+ }
+ $("openGuide").textContent="Open "+key+" in the rubric →";
+ tip.hidden=false;
+ const r=button.getBoundingClientRect(),gap=8;
+ tip.style.left=Math.max(12,Math.min(r.left-70,innerWidth-tip.offsetWidth-12))+"px";
+ const h=tip.offsetHeight;
+ tip.style.top=Math.max(10,r.top-h-gap>8?r.top-h-gap:Math.min(r.bottom+gap,innerHeight-h-10))+"px";
+}
+tip.onpointerenter=()=>clearTimeout(timer);
+tip.onpointerleave=later;
+$("closeTip").onclick=hideGuide;
+$("openGuide").onclick=()=>{const k=showing;hideGuide();audio.pause();parent.location.hash=k};
+document.addEventListener("pointerdown",e=>{if(!tip.contains(e.target)&&!e.target.closest(".guideBtn"))hideGuide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!tip.hidden){hideGuide();trigger?.focus({preventScroll:true})}});
+window.addEventListener("scroll",hideGuide);
+window.addEventListener("resize",hideGuide);
+window.pauseReview=()=>{audio.pause();hideGuide()};
+function helpFor(key,label){
+ const button=btn("?",()=>{if(showing===key&&pinned)hideGuide();else explain(key,button,null,true)},"guideBtn");
+ button.setAttribute("aria-label","How to decide "+key+" · "+guide[key].name);
+ button.setAttribute("aria-expanded","false");button.setAttribute("aria-controls","helpBox");
+ button.onfocus=()=>{if(button.matches(":focus-visible"))explain(key,button)};
+ button.onblur=later;
+ label.onpointerenter=e=>{if(e.pointerType==="mouse")explain(key,button)};
+ label.onpointerleave=later;
+ label.append(button);return button;
+}
+function render(){
+ hideGuide();
+ const nav=document.querySelector("nav");nav.replaceChildren();
+ parts.forEach((name,i)=>{const b=btn(name,()=>go(i),part===i?"current":"");b.prepend(make("b",i+1));if(part===i)b.setAttribute("aria-current","step");nav.append(b)});
+ $("part").textContent="Part "+(part+1)+" of 3";$("title").textContent=parts[part];
+ const box=$("questions");box.replaceChildren();
+ for(const [key,question] of Object.entries(questions)){
+  if(+key[0]!==part+1)continue;
+  const group=make("div","","question"),label=make("div",question,"prompt");label.prepend(make("b",key));const info=helpFor(key,label);group.append(label);
+  const options=make("div","","row options");options.setAttribute("role","group");options.setAttribute("aria-label",question);
+  const choices=guide[key].diagnostic?["Low","Moderate","High"]:["Yes","No","Does not apply","Can’t tell"];
+  choices.forEach(name=>{const active=answers[key]===name;const b=btn(name,()=>{answers[key]=name;$("status").textContent="";
+    waiting=null;
+    if(name==="No"){
+     marks[key]??=[newIssue()];const issue=marks[key].at(-1);
+     if(!issue.spans.length)waiting={key,issue};
+    }
+    selection()},active?"selected":"");
+   b.setAttribute("aria-pressed",active);b.onpointerenter=e=>{if(e.pointerType==="mouse")explain(key,info,name)};
+   b.onpointerleave=later;options.append(b)});
+  group.append(options);if(answers[key]==="No")group.append(detail(key));
+  else if(answers[key]==="Can’t tell"||answers[key]==="Does not apply"&&["1.2","2.1","3.1","3.2"].includes(key))group.append(otherNote(key,answers[key]));
+  box.append(group)
+ }
+ generalNotes();
+ const prev=btn("← Back",()=>part?go(part-1):loadReply(current-1,2));
+ prev.disabled=part===0&&current===0;$("back").replaceChildren(prev);
+ const label=current+1<tasks.length?"Next reply →":batch?"Finish & export":"Download review";
+ $("next").replaceChildren(part<2?btn("Next →",()=>go(part+1),"primary"):btn(label,advance,"primary"));
+ updateBatch();
+}
+function advance(){
+ const missing=Object.keys(questions).filter(k=>!answers[k]);
+ if(missing.length){go(+missing[0][0]-1);$("status").textContent="Please answer "+missing.join(", ")+" to complete this reply.";return}
+ if(current+1<tasks.length){loadReply(current+1);return}
+ const first=drafts.findIndex(s=>!done(s));
+ if(first>=0){loadReply(first);$("status").textContent="This reply is unfinished. You can also download completed replies above.";return}
+ save();
+}
+function reviewRecord(state,i){
+ const {answers,marks,notes,spans,extras}=state,d=tasks[i],transcript=fullText(d),words=tokens(transcript);
+ const ratings=Object.entries(answers).map(([id,answer])=>{
+  if(answer!=="No")return {id,answer,note:notes[id+answer]||""};
+  const problems=marks[id].map(issue=>({
+    words:issue.words.map(index=>words[index]),scope:issue.scope||(issue.words.length?"words":null),
+    span_ids:issue.spans.map(r=>r.id),spans_seconds:issue.spans.map(r=>[...r]),
+    note:issue.note,impact:issue.impact||null
+  }));
+  const levels=["minor","moderate","major","critical"];
+  const worst=Math.max(...problems.map(p=>levels.indexOf(p.impact)));
+  return {id,answer,problems,spans_seconds:[...new Set(marks[id].flatMap(v=>v.spans))],impact:levels[worst]||null};
+ });
+ const output={turn:d.turn,transcript,mode:"transcript_visible_unlimited_replay",
+  spans:spans.map(r=>({id:r.id,start_seconds:r[0],end_seconds:r[1]})),ratings,
+  other:extras.other||"",guide_issue:extras.guide_issue||"",safety_concern:extras.safety_concern||""};
+ if(batch)Object.assign(output,{version:d.version,source:"human",rater:$("who").value.trim()});
+ return output;
+}
+function save(){
+ if(batch&&!$("who").value.trim()){
+  $("status").textContent="Enter your reviewer code to identify your download.";window.scrollTo(0,0);
+  $("who").focus();return;
+ }
+ const rows=drafts.flatMap((s,i)=>done(s)?[reviewRecord(s,i)]:[]);
+ if(!rows.length)return;
+ const link=document.createElement("a"),code=$("who").value.trim().replace(/[^a-z0-9_-]+/ig,"-");
+ link.download=batch?"turns-"+code+".jsonl":"single-reply-review.json";
+ const text=batch?rows.map(r=>JSON.stringify(r)).join("\n")+"\n":JSON.stringify(rows[0],null,2);
+ link.href=URL.createObjectURL(new Blob([text],{type:batch?"application/x-ndjson":"application/json"}));
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+ $("status").textContent=batch?rows.length+" completed replies included. You can edit and download again.":"You can revisit any part and download your changes.";
+ window.scrollTo(0,0);
+}
+if(batch){
+ $("batch").hidden=false;
+ tasks.forEach((t,i)=>$("reply").add(new Option("Reply "+(i+1),String(i))));
+ $("reply").onchange=()=>loadReply(Number($("reply").value));
+ $("export").onclick=save;
+ document.addEventListener("input",remember);
+ document.addEventListener("change",remember);
+ window.addEventListener("pagehide",remember);
+}
+loadReply(restore());
+</script></html>

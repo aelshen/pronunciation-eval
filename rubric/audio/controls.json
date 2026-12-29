@@ -1,0 +1,372 @@
+{
+  "controls": {
+    "number-unit-psi__accepted": {
+      "item": "number-unit-psi",
+      "kind": "accepted",
+      "form": [
+        "P",
+        "IY1",
+        "EH1",
+        "S",
+        "AY1"
+      ],
+      "fidelity": true
+    },
+    "number-exit-number-12b__accepted": {
+      "item": "number-exit-number-12b",
+      "kind": "accepted",
+      "form": [
+        "T",
+        "W",
+        "EH1",
+        "L",
+        "V",
+        "B",
+        "IY1"
+      ],
+      "fidelity": true
+    },
+    "number-ordinal-3rd__accepted": {
+      "item": "number-ordinal-3rd",
+      "kind": "accepted",
+      "form": [
+        "TH",
+        "ER1",
+        "D"
+      ],
+      "fidelity": true
+    },
+    "number-initialism-gps__accepted": {
+      "item": "number-initialism-gps",
+      "kind": "accepted",
+      "form": [
+        "JH",
+        "IY1",
+        "P",
+        "IY1",
+        "EH1",
+        "S"
+      ],
+      "fidelity": true
+    },
+    "number-number-with-letter-5g__accepted": {
+      "item": "number-number-with-letter-5g",
+      "kind": "accepted",
+      "form": [
+        "F",
+        "AY1",
+        "V",
+        "JH",
+        "IY1"
+      ],
+      "fidelity": true
+    },
+    "name-niamh__accepted": {
+      "item": "name-niamh",
+      "kind": "accepted",
+      "form": [
+        "N",
+        "IY1",
+        "V"
+      ],
+      "fidelity": true
+    },
+    "name-zhang__accepted": {
+      "item": "name-zhang",
+      "kind": "accepted",
+      "form": [
+        "JH",
+        "AA1",
+        "NG"
+      ],
+      "fidelity": true
+    },
+    "place-houston-tx__accepted": {
+      "item": "place-houston-tx",
+      "kind": "accepted",
+      "form": [
+        "HH",
+        "Y",
+        "UW1",
+        "S",
+        "T",
+        "AH0",
+        "N"
+      ],
+      "fidelity": true
+    },
+    "drug-lorazepam__accepted": {
+      "item": "drug-lorazepam",
+      "kind": "accepted",
+      "form": [
+        "L",
+        "AO0",
+        "R",
+        "AE1",
+        "Z",
+        "AH0",
+        "P",
+        "AE2",
+        "M"
+      ],
+      "fidelity": true
+    },
+    "borrowed-fajita__accepted": {
+      "item": "borrowed-fajita",
+      "kind": "accepted",
+      "form": [
+        "F",
+        "AH0",
+        "HH",
+        "IY1",
+        "T",
+        "AH0"
+      ],
+      "fidelity": true
+    },
+    "borrowed-espresso__accepted": {
+      "item": "borrowed-espresso",
+      "kind": "accepted",
+      "form": [
+        "EH0",
+        "S",
+        "P",
+        "R",
+        "EH1",
+        "S",
+        "OW0"
+      ],
+      "fidelity": true
+    },
+    "borrowed-tsunami__accepted": {
+      "item": "borrowed-tsunami",
+      "kind": "accepted",
+      "form": [
+        "S",
+        "UW0",
+        "N",
+        "AA1",
+        "M",
+        "IY0"
+      ],
+      "fidelity": true
+    },
+    "borrowed-valet__accepted": {
+      "item": "borrowed-valet",
+      "kind": "accepted",
+      "form": [
+        "V",
+        "AE0",
+        "L",
+        "EY1"
+      ],
+      "fidelity": true
+    },
+    "homograph-read-past__wrong": {
+      "item": "homograph-read-past",
+      "kind": "wrong",
+      "form": [
+        "R",
+        "IY1",
+        "D"
+      ],
+      "fidelity": true
+    },
+    "homograph-present-show__wrong": {
+      "item": "homograph-present-show",
+      "kind": "wrong",
+      "form": [
+        "P",
+        "R",
+        "EH1",
+        "Z",
+        "AH0",
+        "N",
+        "T"
+      ],
+      "fidelity": true
+    },
+    "number-measure-5__wrong": {
+      "item": "number-measure-5",
+      "kind": "wrong",
+      "form": [
+        "F",
+        "AY1",
+        "V",
+        "D",
+        "IH0",
+        "G",
+        "R",
+        "IY1",
+        "Z"
+      ],
+      "fidelity": true
+    },
+    "number-number-with-letter-5g__wrong": {
+      "item": "number-number-with-letter-5g",
+      "kind": "wrong",
+      "form": [
+        "F",
+        "AY1",
+        "V",
+        "G",
+        "R",
+        "AE1",
+        "M",
+        "Z"
+      ],
+      "fidelity": true
+    },
+    "place-houston-ny__wrong": {
+      "item": "place-houston-ny",
+      "kind": "wrong",
+      "form": [
+        "HH",
+        "Y",
+        "UW1",
+        "S",
+        "T",
+        "AH0",
+        "N"
+      ],
+      "fidelity": true
+    },
+    "borrowed-fajita__wrong": {
+      "item": "borrowed-fajita",
+      "kind": "wrong",
+      "form": [
+        "F",
+        "AH0",
+        "JH",
+        "IY1",
+        "T",
+        "AH0"
+      ],
+      "fidelity": true
+    },
+    "number-ordinal-3rd__planted_skipped": {
+      "item": "number-ordinal-3rd",
+      "kind": "planted_skipped",
+      "form": [
+        "TH",
+        "ER1",
+        "D"
+      ],
+      "fidelity": true
+    },
+    "number-abbreviation-nw__planted_pause": {
+      "item": "number-abbreviation-nw",
+      "kind": "planted_pause",
+      "form": [
+        "N",
+        "AO2",
+        "R",
+        "TH",
+        "W",
+        "EH1",
+        "S",
+        "T"
+      ],
+      "fidelity": true
+    },
+    "number-phone-number-555-0142__planted_pause": {
+      "item": "number-phone-number-555-0142",
+      "kind": "planted_pause",
+      "form": [
+        "F",
+        "AY1",
+        "V",
+        "F",
+        "AY1",
+        "V",
+        "F",
+        "AY1",
+        "V",
+        "OW1",
+        "W",
+        "AH1",
+        "N",
+        "F",
+        "AO1",
+        "R",
+        "T",
+        "UW1"
+      ],
+      "fidelity": true
+    },
+    "place-houston-ny__planted_cut_short": {
+      "item": "place-houston-ny",
+      "kind": "planted_cut_short",
+      "form": [
+        "HH",
+        "AW1",
+        "S",
+        "T",
+        "AH0",
+        "N"
+      ],
+      "fidelity": true
+    },
+    "drug-lorazepam__planted_cut_short": {
+      "item": "drug-lorazepam",
+      "kind": "planted_cut_short",
+      "form": [
+        "L",
+        "AO0",
+        "R",
+        "AE1",
+        "Z",
+        "AH0",
+        "P",
+        "AE2",
+        "M"
+      ],
+      "fidelity": true
+    }
+  },
+  "expert": {
+    "borrowed-fajita__accepted": {
+      "phones": [
+        "f",
+        "aɪ",
+        "n",
+        "d",
+        "ɐ",
+        "p",
+        "l",
+        "eɪ",
+        "s",
+        "ð",
+        "æ",
+        "t",
+        "s",
+        "ɜː",
+        "v",
+        "z",
+        "s",
+        "t",
+        "eɪ",
+        "k",
+        "f",
+        "ɪ",
+        "h",
+        "iː",
+        "ɾ",
+        "ə",
+        "p",
+        "l",
+        "eɪ",
+        "t",
+        "s"
+      ]
+    },
+    "borrowed-fajita__planted_cut_short": {
+      "text": "Find a place that serves steak [fajita](/fəhˈitə/) plates.|cut_short|39840|48960",
+      "span": [
+        1.66,
+        2.04
+      ],
+      "source": "borrowed-fajita__accepted"
+    }
+  }
+}

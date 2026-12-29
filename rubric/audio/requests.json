@@ -1,0 +1,12 @@
+{
+  "espresso-first": {
+    "script": "Find a coffee stand that serves espresso.",
+    "request": "Find a coffee stand that serves [espresso](/ˈɛspɹɛsO/).",
+    "plan": "fˈInd ɐ kˈɔfi stˈænd ðæt sˈɜɹvz ˈɛspɹɛsO."
+  },
+  "boulevard": {
+    "script": "Take 314 Boulevard.",
+    "request": "Take three fourteen Boulevard.",
+    "plan": "tˈAk θɹˈi fˌɔɹtˈin bˈʊləvˌɑɹd."
+  }
+}

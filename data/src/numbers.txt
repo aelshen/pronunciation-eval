@@ -1,0 +1,70 @@
+# Numbers, dates, times, units and abbreviations. Spoken forms are written as words; a single capital letter means the letter's name.
+# written | accepted spoken forms (; between) | known wrong spoken forms | type | ambiguous out of context | sentence, target in [brackets]
+Dr. | doctor | drive ; D R | abbreviation | yes | Your appointment with [Dr.] Miller is at noon.
+Dr. | drive | doctor ; D R | abbreviation | yes | Turn right onto Maple [Dr.] in one mile.
+St. | saint | street | abbreviation | yes | Take the exit for [St.] Paul.
+St. | street | saint | abbreviation | yes | Your destination is on Pine [St.] on the left.
+Ave. | avenue | | abbreviation | no | Continue on Fifth [Ave.] for two miles.
+Blvd. | boulevard | | abbreviation | no | Turn left on Sunset [Blvd.] at the light.
+Rd. | road | | abbreviation | no | Stay on Mill [Rd.] for three miles.
+Ln. | lane | | abbreviation | no | The house is on Cherry [Ln.] on the right.
+Ct. | court | | abbreviation | yes | Turn into Willow [Ct.] after the school.
+Pkwy | parkway | | abbreviation | no | Merge onto the Garden State [Pkwy] north.
+Hwy | highway | | abbreviation | no | Take [Hwy] nine to the coast.
+Mt. | mount | | abbreviation | no | The trail to [Mt.] Hood is closed.
+Ft. | fort | feet ; foot | abbreviation | yes | Continue toward [Ft.] Worth.
+ft | feet | fort ; F T | unit | yes | In five hundred [ft], turn right.
+mi | miles | me ; my | unit | yes | The next rest area is in twelve [mi].
+min | minutes | | unit | no | You will arrive in twenty [min].
+mph | miles per hour ; miles an hour ; M P H | | unit | no | The speed limit is fifty five [mph].
+psi | P S I ; pounds per square inch | | unit | no | Front tire pressure is thirty two [psi].
+kWh | kilowatt hours ; kilowatt hour | | unit | no | The battery holds seventy five [kWh].
+lbs | pounds | | unit | no | The cargo limit is eight hundred [lbs].
+N. | north | N | abbreviation | yes | Turn left on [N.] Main Street.
+NW | northwest | N W | abbreviation | no | Head [NW] on Oak Avenue.
+Apt. | apartment | | abbreviation | no | Deliver the package to [Apt.] twelve.
+Ste. | suite | | abbreviation | no | The office is in [Ste.] two hundred.
+No. | number | no | abbreviation | yes | Your order is [No.] seven in line.
+Jan. | january | | abbreviation | no | Your service visit is on [Jan.] third.
+Tues. | tuesday | | abbreviation | no | Street cleaning is every [Tues.] morning.
+vs. | versus | V S | abbreviation | no | Tonight is Boston [vs.] Chicago.
+101 | one oh one ; one zero one | one hundred one ; one hundred and one | road number | yes | Merge onto highway [101] south.
+I-95 | I ninety five | I nine five ; I minus ninety five | road number | no | Keep right for [I-95] north.
+I-405 | I four oh five ; I four zero five | I four hundred five ; I four hundred and five | road number | no | Take [I-405] toward the airport.
+US-1 | U S one | | road number | no | Follow [US-1] along the coast.
+12B | twelve B | one two B | exit number | no | Take exit [12B] toward the airport.
+10:05 | ten oh five | ten five ; ten zero five | time | no | Your meeting starts at [10:05].
+7:30 PM | seven thirty P M | | time | no | The pharmacy closes at [7:30 PM].
+12:00 | twelve o'clock ; twelve | twelve zero zero ; twelve hundred | time | no | Checkout is at [12:00].
+3/4 | three quarters ; three fourths | three four ; three slash four ; march fourth | fraction | yes | In [3/4] of a mile, turn left.
+1/2 | half a ; one half ; a half | one two ; one slash two | fraction | yes | In [1/2] mile, keep right.
+0.3 | zero point three ; point three ; oh point three | zero three | decimal | no | Your turn is in [0.3] miles.
+1.5 | one point five ; one and a half | one five ; fifteen | decimal | no | The exit is [1.5] miles ahead.
+$4.50 | four dollars and fifty cents ; four fifty ; four dollars fifty ; four dollars and fifty | four point five zero dollars ; four point five dollars | money | no | The toll is [$4.50].
+$1,250 | one thousand two hundred fifty dollars ; one thousand two hundred and fifty dollars ; twelve hundred fifty dollars ; twelve hundred and fifty dollars | one dollar two hundred fifty ; one two five zero dollars | money | no | The repair will cost [$1,250].
+$0.99 | ninety nine cents | zero point nine nine dollars ; zero dollars and ninety nine cents | money | no | Car wash tokens are [$0.99] each.
+72°F | seventy two degrees fahrenheit ; seventy two degrees | seventy two F | measure | no | It is [72°F] outside.
+-5° | minus five degrees ; negative five degrees | five degrees | measure | no | The low tonight is [-5°].
+20% | twenty percent | twenty | measure | no | Battery charge is at [20%].
+555-0142 | five five five oh one four two ; five five five zero one four two | five hundred fifty five | phone number | no | Call the shop at [555-0142].
+3rd | third | three ; three R D | ordinal | no | Take the [3rd] exit at the circle.
+22nd | twenty second | twenty two ; twenty two N D | ordinal | no | Turn right on [22nd] Street.
+1st | first | one ; one S T | ordinal | no | Your stop is on [1st] Avenue.
+2019 | twenty nineteen ; two thousand nineteen ; two thousand and nineteen | two zero one nine | year | no | This model came out in [2019].
+1998 | nineteen ninety eight | one thousand nine hundred ninety eight ; one nine nine eight | year | no | The bridge opened in [1998].
+1600 | sixteen hundred ; one six zero zero ; one thousand six hundred | | address number | no | Navigate to [1600] Pennsylvania Avenue.
+405 | four oh five ; four zero five ; four hundred five ; four hundred and five | | address number | no | Your destination is [405] Oak Street.
+94103 | nine four one oh three ; nine four one zero three | ninety four thousand one hundred three ; ninety four thousand one hundred and three | zip code | no | The zip code is [94103].
+12/25 | december twenty fifth ; twelve twenty five | twelve slash twenty five ; twelve divided by twenty five | date | no | The shop is closed on [12/25].
+9-5 | nine to five | nine five ; nine minus five | range | yes | The garage is open [9-5] on weekdays.
+24/7 | twenty four seven | twenty four slash seven ; twenty four sevenths | idiom | no | Roadside help is available [24/7].
+2 1/2 | two and a half ; two and one half | two one two ; two one half | fraction | no | The drive takes [2 1/2] hours.
+II | two ; the second | I I | roman numeral | yes | The museum covers World War [II].
+ETA | E T A | | initialism | no | Your [ETA] is four fifteen.
+GPS | G P S | | initialism | no | The [GPS] signal is weak here.
+EV | E V | | initialism | no | Find an [EV] charger nearby.
+AAA | triple A ; A A A | | initialism | yes | Call [AAA] for a tow.
+SUV | S U V | | initialism | no | A white [SUV] is in the left lane.
+A/C | A C | A slash C | initialism | no | Turn the [A/C] down.
+5G | five G | five grams | number with letter | no | Your phone has [5G] service here.
+10K | ten K ; ten thousand | | number with letter | yes | The [10K] run closes Main Street today.

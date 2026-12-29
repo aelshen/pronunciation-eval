@@ -1,0 +1,58 @@
+# People's names. Accepted forms are drafts: the name-bearer has the final say.
+# Templates: 1 Call [X].  2 Send a text to [X].  3 Your next meeting is with [X].  4 [X] is calling.  5 Share my arrival time with [X].  6 Call Doctor [X].
+# name | accepted (ARPAbet; ; between) | known wrong forms | given or surname | source language | template
+Siobhan | SH IH0 V AO1 N ; SH AH0 V AA1 N | S IY0 OW1 B AE0 N ; S IY0 AA1 B HH AE0 N | given | Irish | 1
+Saoirse | S ER1 SH AH0 ; S IH1 R SH AH0 ; S IY1 R SH AH0 | S EY0 OY1 R S ; S AW1 R S | given | Irish | 2
+Aoife | IY1 F AH0 | AW1 F ; EY0 OY1 F | given | Irish | 3
+Niamh | N IY1 V ; N IY1 AH0 V | N AY1 AE0 M ; N IY1 AE0 M | given | Irish | 4
+Caoimhe | K IY1 V AH0 ; K W IY1 V AH0 | K AW1 M ; K EY0 OY1 M | given | Irish | 5
+Tadhg | T AY1 G | T AE1 D G ; T AE1 D | given | Irish | 1
+Eoin | OW1 AH0 N ; OW1 IH0 N | IY1 OY2 N ; Y OY1 N | given | Irish | 2
+Seamus | SH EY1 M AH0 S | S IY1 M AH0 S | given | Irish | 3
+Nguyen | W IH1 N ; N W IH1 N ; N UW0 Y EH1 N | N AH0 G UW1 Y AH0 N ; N AY1 G AH0 N | surname | Vietnamese | 6
+Phuong | F UW1 NG ; F W AO1 NG ; F UW0 AO1 NG ; F UW0 AH1 NG | P UW1 AO0 NG ; P HH UW0 AO1 NG | given | Vietnamese | 1
+Thanh | T AA1 N ; T AE1 N ; T AH1 N ; T AA1 NG | TH AE1 N ; TH AA1 N | given | Vietnamese | 2
+Tran | T R AA1 N ; T R AE1 N | | surname | Vietnamese | 6
+Joaquin | W AA0 K IY1 N ; HH W AA0 K IY1 N ; W AO0 K IY1 N | JH OW1 AH0 K W IH0 N ; JH OW0 AE1 K W IH0 N | given | Spanish | 4
+Jorge | HH AO1 R HH EY0 | JH AO1 R JH ; JH AO1 R G | given | Spanish | 5
+Javier | HH AA0 V IY0 EH1 R ; HH AA0 V Y EH1 R | JH AE1 V IY0 ER0 ; JH EY1 V IY0 ER0 ; JH AH0 V IH1 R | given | Spanish | 1
+Guillermo | G IY0 Y EH1 R M OW0 ; G IY0 EH1 R M OW0 | G W IH0 L ER1 M OW0 ; G IH0 L ER1 M OW0 | given | Spanish | 2
+Ximena | HH IY0 M EY1 N AH0 ; HH IH0 M EH1 N AH0 | Z IH0 M IY1 N AH0 ; EH0 K S IH0 M IY1 N AH0 ; Z AY0 M IY1 N AH0 | given | Spanish | 3
+Xiomara | S IY0 OW0 M AA1 R AH0 ; Z IY0 OW0 M AA1 R AH0 ; SH IY0 OW0 M AA1 R AH0 | EH0 K S IY0 OW0 M AA1 R AH0 ; Z AY0 OW0 M AA1 R AH0 | given | Spanish | 4
+Jimenez | HH IH0 M EH1 N EH0 Z ; HH IY0 M EH1 N EH0 S ; HH IH0 M EH1 N IH0 Z | JH IH1 M AH0 N EH0 Z ; JH IH0 M IY1 N EH0 Z | surname | Spanish | 6
+Zhang | JH AA1 NG ; ZH AA1 NG ; JH AE1 NG ; ZH AE1 NG | Z AE1 NG ; Z HH AE1 NG | surname | Chinese | 6
+Xu | SH UW1 ; SH Y UW1 | Z UW1 ; EH1 K S UW1 ; K S UW1 | surname | Chinese | 6
+Qi | CH IY1 | K IY1 ; K W IY1 ; K Y UW1 AY1 | given | Chinese | 5
+Zhou | JH OW1 | Z UW1 ; Z OW1 ; Z HH UW1 | surname | Chinese | 6
+Xiao | SH AW1 ; SH Y AW1 ; SH IY0 AW1 | Z AW1 ; Z IY0 AW1 ; EH0 K S IY0 AW1 | given | Chinese | 1
+Aditya | AA0 D IH1 T Y AH0 ; AH0 D IH1 T Y AH0 ; AA0 D IH1 T IY0 AH0 | AE1 D IH0 T IY0 AH0 | given | Indian | 2
+Siddharth | S IH0 D AA1 R T ; S IH0 D AA1 R TH ; S IH1 D AA0 R T ; S IH1 D AA0 R TH | | given | Indian | 3
+Dhruv | D R UW1 V | D R AH1 V | given | Indian | 4
+Aishwarya | AY0 SH W AA1 R Y AH0 ; EH0 SH W AA1 R Y AH0 ; AY0 SH W ER1 Y AH0 | | given | Indian | 5
+Ngozi | N G OW1 Z IY0 ; AH0 NG G OW1 Z IY0 ; EH0 N G OW1 Z IY0 ; IH0 NG G OW1 Z IY0 | N AH0 G AA1 Z IY0 | given | Igbo | 1
+Chidi | CH IY1 D IY0 | CH AY1 D IY0 ; K IY1 D IY0 | given | Igbo | 2
+Nkechi | N K EH1 CH IY0 ; EH0 N K EH1 CH IY0 ; IH0 NG K EH1 CH IY0 ; AH0 N K EY1 CH IY0 | N AH0 K EH1 K IY0 | given | Igbo | 3
+Oluwaseun | OW0 L UW2 W AH0 SH EY1 AH0 N ; OW0 L UW2 W AH0 S EY1 UW0 N ; OW0 L UW2 W AH0 SH EY1 UW0 N | | given | Yoruba | 4
+Kwame | K W AA1 M EY0 ; K W AA1 M IY0 | K W EY1 M | given | Akan | 5
+Wojciech | V OY1 CH EH0 K ; V OY1 CH EH0 HH ; V OY1 CH EH0 | W OW1 JH IY0 EH0 K ; W AA1 JH S IY0 EH0 CH | given | Polish | 1
+Agnieszka | AE0 G N Y EH1 SH K AH0 ; AA0 G N Y EH1 SH K AH0 ; AE0 G N EH1 SH K AH0 | AE0 G N IY0 EH1 S K AH0 ; AE0 G N IY0 EH1 Z K AH0 | given | Polish | 2
+Krzysztof | K SH IH1 SH T AO0 F ; K R IH1 S T AO0 F ; K ZH IH1 SH T AO0 F | K ER0 Z IH1 S T AO0 F ; K R IH0 Z IH1 Z T AA0 F | given | Polish | 3
+Thibault | T IY0 B OW1 | TH IH1 B AO0 L T ; T IH1 B AO0 L T ; TH AY1 B AO0 L T | given | French | 4
+Guillaume | G IY0 OW1 M ; G IY0 Y OW1 M | G W IH1 L AO0 M ; G IH1 L AO0 M ; G W IH0 L AW1 M | given | French | 5
+Benoit | B EH0 N W AA1 ; B AH0 N W AA1 | B EH1 N OY2 T ; B IH0 N OY1 T | given | French | 1
+Margaux | M AA0 R G OW1 | M AA1 R G AO0 K S ; M AA1 R G AH0 K S | given | French | 2
+Jacques | ZH AA1 K ; ZH AE1 K | JH AE1 K W IH0 Z ; JH AE1 K S ; JH EY1 K S | given | French | 3
+Phoebe | F IY1 B IY0 | F OW1 B ; F OW1 B IY0 | given | Greek | 4
+Penelope | P AH0 N EH1 L AH0 P IY0 | P EH1 N AH0 L OW2 P | given | Greek | 5
+Hermione | HH ER0 M AY1 AH0 N IY0 | HH ER1 M IY0 OW2 N ; HH ER1 M IY0 AA2 N | given | Greek | 1
+Persephone | P ER0 S EH1 F AH0 N IY0 | P ER1 S AH0 F OW2 N | given | Greek | 2
+Rhys | R IY1 S | R IH1 S ; R AY1 S ; R AY1 Z | given | Welsh | 3
+Leilani | L EY0 L AA1 N IY0 | L AY0 L AA1 N IY0 ; L IY0 L AE1 N IY0 | given | Hawaiian | 4
+Khalid | K AH0 L IY1 D ; HH AH0 L IY1 D ; K AA0 L IY1 D | K AE1 L IH0 D | given | Arabic | 5
+Aisha | AY1 SH AH0 ; AA0 IY1 SH AH0 ; AY0 IY1 SH AH0 | EY1 SH AH0 | given | Arabic | 1
+Matthias | M AH0 T AY1 AH0 S ; M AH0 TH AY1 AH0 S | M AE1 TH IY0 AH0 S | given | German | 2
+Joachim | Y OW1 AH0 K IH0 M ; Y OW0 AA1 K IH0 M ; W AA0 K IY1 M ; JH OW1 AH0 K IH0 M | | given | German | 3
+Koch | K OW1 K ; K AA1 CH ; K UH1 K ; K AO1 K | | surname | German | 6
+Beauchamp | B IY1 CH AH0 M ; B OW0 SH AA1 M P ; B OW1 SH AA0 M | B Y UW1 CH AE0 M P | surname | French | 6
+Krzyzewski | SH AH0 SH EH1 F S K IY0 ; SH IH0 SH EH1 F S K IY0 ; K R IH0 Z EH1 F S K IY0 | K ER0 Z IH0 Z UW1 S K IY0 | surname | Polish | 6
+Favre | F AA1 R V | F EY1 V ER0 ; F AA1 V R AH0 ; F EY1 V R AH0 | surname | French | 6

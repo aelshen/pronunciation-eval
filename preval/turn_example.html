@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>What the word check misses · In-car speech</title>
+<style>
+:root{--deep:#153c41;--ink:#162f37;--green:#006d63;--line:#cdd9d4;--muted:#526969;--gold:#f6cf86}
+*{box-sizing:border-box}
+body{margin:0;background:#f7f7f3;font:16px/1.45 system-ui,sans-serif;color:var(--ink)}
+header{background:var(--deep);color:white;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:0 5%;height:60px}
+header b{font:21px Georgia,serif}
+header span{font-size:14px;color:#d8e7e3}
+main{width:min(1080px,92%);margin:clamp(22px,4.3vh,55px) auto}
+h1{font:normal clamp(32px,3.5vw,49px)/1.12 Georgia,serif;letter-spacing:-.02em;margin:6px 0}
+p{margin:9px 0 18px}
+.over{font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--green);font-weight:700}
+#summary{font-size:17px}
+.controls,.line,.key,.bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.controls{margin:25px 0 16px}
+.controls label{font-size:13px;color:var(--muted);font-weight:600}
+select,button{font:inherit;cursor:pointer}
+select{display:block;background:white;color:var(--ink);font-size:16px;font-weight:500;border:1px solid #98aca9;border-radius:7px;margin:4px 0 0;min-width:min(28em,90vw);max-width:90vw;padding:9px}
+.group{display:flex;padding:4px;border:1px solid var(--line);align-self:end;border-radius:9px;background:#e9efea}
+.group button{background:transparent;border:none;border-radius:6px;padding:8px 14px;color:var(--muted);font-weight:600;font-size:14px}
+.group button[aria-pressed=true]{color:white;background:var(--deep)}
+button:focus-visible,select:focus-visible{outline:3px solid #dc8e22;outline-offset:3px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+article{background:white;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}
+h2{font:normal 25px Georgia,serif;margin:0}
+.gap{font-weight:600;font-variant-numeric:tabular-nums;font-size:22px}
+small,.key{font-size:14px;color:var(--muted)}
+svg{display:block;width:100%;margin:15px 0 0;background:#f4f7f5;border-radius:5px}
+.axis{display:flex;justify-content:space-between;margin:2px 0 16px;font-size:12px;color:var(--muted)}
+.play{color:white;background:var(--green);border:0;border-radius:7px;padding:10px 16px;font-size:15px;font-weight:600;min-width:110px}
+.badge{font-size:14px;color:var(--green);font-weight:600}
+.flag{color:#8a422d}
+.key{margin:14px 0 22px;justify-content:flex-start}
+.key i{display:inline-block;width:21px;height:13px;background:var(--gold);border-radius:2px}
+.note{border-left:3px solid var(--green);padding:0 15px;max-width:85ch}
+.note b{color:var(--green)}
+@media(max-width:800px){.duo{grid-template-columns:1fr}.controls{margin:12px 0}article{padding:15px}.group{width:100%}.group button{flex:1}h2{font-size:22px}header b{font-size:17px}header span{font-size:12px}.gap{font-size:19px}header{height:52px}svg{height:90px}select{width:90vw;white-space:normal}#summary{font-size:16px}.key{gap:7px}}
+</style>
+<header><b>In-car speech review</b><span>Kokoro · Timing study</span></header>
+<main>
+<div class="over">Exploratory comparison</div>
+<h1>What the word check misses</h1>
+<p id="summary" aria-live="polite"></p>
+<div class="controls">
+<label>Full assistant reply<select id="case"></select></label>
+<div class="group" aria-label="Pronunciation plan" role="group">
+<button id="expanded" aria-pressed="true">Reference supplied</button>
+<button id="original" aria-pressed="false">Model choice</button>
+</div>
+</div>
+<div class="duo">
+<article id="retained"><div class="line"><h2>With the period</h2><span class="gap"></span></div>
+<svg viewBox="0 0 500 120" preserveAspectRatio="none" role="img"></svg><div class="axis"></div>
+<div class="bottom"><button class="play">▶ Play reply</button><span class="badge"></span></div></article>
+<article id="removed"><div class="line"><h2>Without the period</h2><span class="gap"></span></div>
+<svg viewBox="0 0 500 120" preserveAspectRatio="none" role="img"></svg><div class="axis"></div>
+<div class="bottom"><button class="play">▶ Play reply</button><span class="badge"></span></div></article>
+</div>
+<div class="key"><i></i> Longest internal quiet interval <span>·</span> Both waveforms use the same time scale.</div>
+<p class="note"><b>Would the driver catch the last detail?</b> That takes a separate blind listen. A shorter gap can help or hurt. Here we changed only the internal period in the sound plan, keeping the sounds, voice, style, speed and seed fixed within each pair.</p>
+<small>This demonstration reveals the script. Keep it separate from listener ratings. The highlighted interval can move within a reply.</small>
+</main>
+<script id="data" type="application/json"><!--PAIRS--></script>
+<script>
+"use strict";
+const {cases,summary}=JSON.parse(document.getElementById("data").textContent);
+const $=x=>document.getElementById(x),select=$("case");
+let mode="expanded",playing=null;
+cases.forEach((c,i)=>select.add(new Option(c.text,i)));
+select.selectedIndex=Math.max(0,cases.findIndex(t=>t.item==="number-abbreviation-blvd"));
+const element=(name,attr)=>{
+ const n=document.createElementNS("http://www.w3.org/2000/svg",name);
+ Object.entries(attr).forEach(([k,v])=>n.setAttribute(k,v));return n;
+};
+function stop(){
+ if(!playing)return;
+ playing.audio.pause();playing.button.textContent="▶ Play reply";playing.line.setAttribute("visibility","hidden");playing=null;
+}
+function draw(arm,a,range){
+ const card=$(arm),svg=card.querySelector("svg"),btn=card.querySelector("button"),badge=card.querySelector(".badge");
+ const scale=500/range;
+ card.querySelector(".gap").textContent=a.gap+" ms";
+ badge.textContent=a.passed?"Word check passed":"Word flagged for review";badge.classList.toggle("flag",!a.passed);
+ svg.setAttribute("aria-label","Whole reply waveform. Longest gap "+a.gap+" milliseconds.");
+ const line=element("path",{d:"M0 0V120",stroke:"#102d38","stroke-width":2,visibility:"hidden"});
+ const path=a.wave.map((y,i)=>"M"+(i*a.duration*scale/a.wave.length).toFixed(2)+" "+(60-y*.56).toFixed(2)+"v"+(1.12*y).toFixed(2)).join("");
+ svg.replaceChildren(element("rect",{x:(a.start||0)*scale,y:0,width:a.gap*scale,height:120,fill:"#f6cf86"}),
+  element("path",{d:"M0 60H"+(a.duration*scale),stroke:"#b0c9c4"}),element("path",{d:path,stroke:"#006d63","stroke-width":1.12}),line);
+ const axis=card.querySelector(".axis");axis.replaceChildren();
+ for(let t=0;t<=range;t+=500){const s=document.createElement("span");s.textContent=t/1000+"s";axis.append(s)}
+ const audio=new Audio("data:audio/wav;base64,"+a.audio);
+ btn.setAttribute("aria-label","Play reply "+card.querySelector("h2").textContent.toLowerCase());
+ btn.onclick=async()=>{
+   if(playing?.audio===audio){stop();return}
+   stop();playing={audio,line,button:btn};audio.currentTime=0;
+   btn.textContent="■ Stop";line.setAttribute("visibility","visible");
+   try{await audio.play()}catch(e){stop();btn.textContent="Try playback again";return}
+   function move(){if(playing?.audio!==audio)return;line.setAttribute("transform","translate("+(audio.currentTime*1000*scale)+" 0)");requestAnimationFrame(move)}
+   move();
+ };
+ audio.onended=()=>{if(playing?.audio===audio)stop()};
+}
+function update(){
+ stop();
+ const t=cases[select.selectedIndex],p=summary[mode],prefix=mode==="expanded"?"expanded_":"";
+ const a=t.arms[prefix+"retained"],b=t.arms[prefix+"removed"],range=Math.ceil(Math.max(a.duration,b.duration)/500)*500;
+ $("expanded").setAttribute("aria-pressed",mode==="expanded");$("original").setAttribute("aria-pressed",mode==="original");
+ $("summary").textContent="Both versions passed the word check in "+p.both_pass+"/"+p.pairs+" pairs. Removing the period shortened the longest gap in "+p.shorter+"/"+p.pairs+" pairs (median change "+p.median_change_ms+" ms).";
+ draw("retained",a,range);draw("removed",b,range);
+}
+select.onchange=update;
+for(const k of ["original","expanded"])$(k).onclick=()=>{mode=k;update()};update();
+</script>
+</html>

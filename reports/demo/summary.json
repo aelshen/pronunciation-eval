@@ -1,0 +1,104 @@
+{
+  "version": "turn-d1d6410f90650367",
+  "bank": "86f95997f8941a9a617d8803241e7c7f5c62a634301c1d293dc5d5a24b82831b",
+  "inputs": {
+    "kokoro": "afabb674ed9e412622546516b71fe22acbb8f1c46d8a66174eae239bc33aa9a9",
+    "espeak-ng": "c3ef4e4f9e7f4e01054affb0d9b0b5b92bd04b04dcb03bae13d3142913579fcf"
+  },
+  "review_digest": null,
+  "annotations": 0,
+  "annotated_turns": 0,
+  "pilot_size": 12,
+  "pilot_dir": "pilot-92fcd0b086",
+  "systems": {
+    "kokoro": {
+      "total": 415,
+      "programmatic": {
+        "replies": 415,
+        "timed": 415,
+        "with_gap": 17,
+        "without_gap": 398,
+        "median_speech_window_ms": 1770,
+        "median_longest_stretch_ms": 1730,
+        "with_phone_estimate": 415,
+        "median_phone_distance": 0.1429
+      },
+      "reserved": 79,
+      "eligible": 336,
+      "annotations": 0,
+      "annotated_turns": 0,
+      "per_question": {
+        "1.1": {},
+        "1.2": {},
+        "1.3": {},
+        "2.1": {},
+        "3.1": {},
+        "3.2": {},
+        "3.3": {},
+        "2.2": {}
+      }
+    },
+    "espeak-ng": {
+      "total": 415,
+      "programmatic": {
+        "replies": 415,
+        "timed": 415,
+        "with_gap": 4,
+        "without_gap": 411,
+        "median_speech_window_ms": 1856,
+        "median_longest_stretch_ms": 1846,
+        "with_phone_estimate": 386,
+        "median_phone_distance": 0.2857
+      },
+      "reserved": 79,
+      "eligible": 336,
+      "annotations": 0,
+      "annotated_turns": 0,
+      "per_question": {
+        "1.1": {},
+        "1.2": {},
+        "1.3": {},
+        "2.1": {},
+        "3.1": {},
+        "3.2": {},
+        "3.3": {},
+        "2.2": {}
+      }
+    }
+  },
+  "timing": {
+    "original": {
+      "pairs": 13,
+      "shorter": 12,
+      "median_change_ms": -200,
+      "pass_with": 1,
+      "pass_without": 1,
+      "both_pass": 1,
+      "shorter_and_both_pass": 0,
+      "sensitivity": {
+        "-35": -210,
+        "-45": -210
+      }
+    },
+    "expanded": {
+      "pairs": 13,
+      "shorter": 13,
+      "median_change_ms": -190,
+      "pass_with": 13,
+      "pass_without": 13,
+      "both_pass": 13,
+      "shorter_and_both_pass": 13,
+      "sensitivity": {
+        "-35": -200,
+        "-45": -200
+      }
+    }
+  },
+  "gap_controls": {
+    "n": 120,
+    "edited_word_flags": 36,
+    "edited_gaps": 120,
+    "original_gaps": 2
+  },
+  "abbreviations": 18
+}
