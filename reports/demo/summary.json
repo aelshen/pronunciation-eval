@@ -3,13 +3,13 @@
   "bank": "86f95997f8941a9a617d8803241e7c7f5c62a634301c1d293dc5d5a24b82831b",
   "inputs": {
     "kokoro": "afabb674ed9e412622546516b71fe22acbb8f1c46d8a66174eae239bc33aa9a9",
-    "espeak-ng": "c3ef4e4f9e7f4e01054affb0d9b0b5b92bd04b04dcb03bae13d3142913579fcf"
+    "supertonic-3": "7d9412550ccf02619ed4f637ade3c65426cd397f6637f6d6ef956a61b0199f79"
   },
   "review_digest": null,
   "annotations": 0,
   "annotated_turns": 0,
   "pilot_size": 12,
-  "pilot_dir": "pilot-92fcd0b086",
+  "pilot_dir": "pilot-7aa9ea85e7",
   "systems": {
     "kokoro": {
       "total": 415,
@@ -38,17 +38,17 @@
         "2.2": {}
       }
     },
-    "espeak-ng": {
+    "supertonic-3": {
       "total": 415,
       "programmatic": {
         "replies": 415,
         "timed": 415,
-        "with_gap": 4,
-        "without_gap": 411,
-        "median_speech_window_ms": 1856,
-        "median_longest_stretch_ms": 1846,
-        "with_phone_estimate": 386,
-        "median_phone_distance": 0.2857
+        "with_gap": 0,
+        "without_gap": 415,
+        "median_speech_window_ms": 1670,
+        "median_longest_stretch_ms": 1670,
+        "with_phone_estimate": 414,
+        "median_phone_distance": 0.1667
       },
       "reserved": 79,
       "eligible": 336,
@@ -100,5 +100,494 @@
     "edited_gaps": 120,
     "original_gaps": 2
   },
-  "abbreviations": 18
+  "abbreviations": 18,
+  "reviewers": [],
+  "diagnostics": {
+    "systems": {
+      "kokoro": {
+        "name": "Kokoro",
+        "total": 415,
+        "flags": 169,
+        "categories": {
+          "homograph": {
+            "n": 100,
+            "flags": 18,
+            "rival": 16,
+            "comparable": 100,
+            "median_edits": 0.08895,
+            "with_gap": 1
+          },
+          "number": {
+            "n": 68,
+            "flags": 37,
+            "rival": 14,
+            "comparable": 68,
+            "median_edits": 0.1429,
+            "with_gap": 14
+          },
+          "name": {
+            "n": 55,
+            "flags": 25,
+            "rival": 9,
+            "comparable": 55,
+            "median_edits": 0.1818,
+            "with_gap": 0
+          },
+          "place": {
+            "n": 78,
+            "flags": 41,
+            "rival": 36,
+            "comparable": 78,
+            "median_edits": 0.17425,
+            "with_gap": 1
+          },
+          "drug": {
+            "n": 68,
+            "flags": 39,
+            "rival": 0,
+            "comparable": 68,
+            "median_edits": 0.16399999999999998,
+            "with_gap": 0
+          },
+          "borrowed": {
+            "n": 46,
+            "flags": 9,
+            "rival": 6,
+            "comparable": 46,
+            "median_edits": 0.12129999999999999,
+            "with_gap": 1
+          }
+        }
+      },
+      "supertonic-3": {
+        "name": "Supertonic 3",
+        "total": 415,
+        "flags": 251,
+        "categories": {
+          "homograph": {
+            "n": 100,
+            "flags": 32,
+            "rival": 31,
+            "comparable": 100,
+            "median_edits": 0.0909,
+            "with_gap": 0
+          },
+          "number": {
+            "n": 68,
+            "flags": 46,
+            "rival": 12,
+            "comparable": 68,
+            "median_edits": 0.18785000000000002,
+            "with_gap": 0
+          },
+          "name": {
+            "n": 55,
+            "flags": 40,
+            "rival": 21,
+            "comparable": 54,
+            "median_edits": 0.2,
+            "with_gap": 0
+          },
+          "place": {
+            "n": 78,
+            "flags": 63,
+            "rival": 51,
+            "comparable": 78,
+            "median_edits": 0.2353,
+            "with_gap": 0
+          },
+          "drug": {
+            "n": 68,
+            "flags": 39,
+            "rival": 0,
+            "comparable": 68,
+            "median_edits": 0.1613,
+            "with_gap": 0
+          },
+          "borrowed": {
+            "n": 46,
+            "flags": 31,
+            "rival": 21,
+            "comparable": 46,
+            "median_edits": 0.17955,
+            "with_gap": 0
+          }
+        }
+      }
+    },
+    "pairs": [
+      {
+        "left": "kokoro",
+        "right": "supertonic-3",
+        "word": {
+          "n": 415,
+          "before": 246,
+          "after": 164,
+          "gains": 36,
+          "losses": 118,
+          "unchanged": 261,
+          "delta": -0.1976,
+          "clusters": 349,
+          "interval": [
+            -0.2525,
+            -0.1442
+          ]
+        },
+        "matched": 414,
+        "drug": {
+          "n": 68,
+          "both": 26,
+          "left_only": 13,
+          "right_only": 13,
+          "with_rival": 10
+        },
+        "left_median": 0.1429,
+        "right_median": 0.1667,
+        "median_paired_change": 0.0,
+        "left_lower": 191,
+        "right_lower": 105,
+        "ties": 118
+      }
+    ]
+  },
+  "controls": {
+    "accepted": {
+      "n": 415,
+      "flags": 10
+    },
+    "wrong": {
+      "n": 319,
+      "flags": 310
+    },
+    "planted_skipped": {
+      "n": 120,
+      "flags": 120
+    },
+    "planted_cut_short": {
+      "n": 120,
+      "flags": 91
+    },
+    "planted_stutter": {
+      "n": 120,
+      "flags": 84
+    },
+    "planted_pause": {
+      "n": 120,
+      "flags": 36
+    }
+  },
+  "learning": {
+    "kokoro": {
+      "sizes": {
+        "train": 48,
+        "dev": 8,
+        "challenge": 32
+      },
+      "challenge": {
+        "raw": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.2745,
+          "words": {
+            "n": 32,
+            "before": 6,
+            "after": 6,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 32,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 0,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 16,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "exact": null
+        },
+        "fixed": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.1884,
+          "words": {
+            "n": 32,
+            "before": 6,
+            "after": 16,
+            "gains": 16,
+            "losses": 6,
+            "unchanged": 10,
+            "delta": 0.3125,
+            "clusters": 16,
+            "interval": [
+              0.1875,
+              0.4375
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 0,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 16,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "exact": 16
+        },
+        "shuffled": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.1979,
+          "words": {
+            "n": 32,
+            "before": 6,
+            "after": 18,
+            "gains": 15,
+            "losses": 3,
+            "unchanged": 14,
+            "delta": 0.375,
+            "clusters": 16,
+            "interval": [
+              0.1875,
+              0.5625
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 5,
+            "gains": 5,
+            "losses": 0,
+            "unchanged": 11,
+            "delta": 0.3125,
+            "clusters": 16,
+            "interval": [
+              0.125,
+              0.5625
+            ]
+          },
+          "exact": 19
+        },
+        "trained": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.0834,
+          "words": {
+            "n": 32,
+            "before": 6,
+            "after": 29,
+            "gains": 23,
+            "losses": 0,
+            "unchanged": 9,
+            "delta": 0.7188,
+            "clusters": 16,
+            "interval": [
+              0.5938,
+              0.8438
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 13,
+            "gains": 13,
+            "losses": 0,
+            "unchanged": 3,
+            "delta": 0.8125,
+            "clusters": 16,
+            "interval": [
+              0.625,
+              1.0
+            ]
+          },
+          "exact": 31
+        }
+      },
+      "bank": {
+        "n": 415,
+        "before": 246,
+        "after": 249,
+        "gains": 3,
+        "losses": 0,
+        "unchanged": 412,
+        "delta": 0.0072,
+        "clusters": 349,
+        "interval": [
+          0.0,
+          0.0166
+        ],
+        "changed": 4
+      }
+    },
+    "supertonic-3": {
+      "sizes": {
+        "train": 48,
+        "dev": 8,
+        "challenge": 32
+      },
+      "challenge": {
+        "raw": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.2541,
+          "words": {
+            "n": 32,
+            "before": 2,
+            "after": 2,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 32,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 0,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 16,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "exact": null
+        },
+        "fixed": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.1958,
+          "words": {
+            "n": 32,
+            "before": 2,
+            "after": 15,
+            "gains": 13,
+            "losses": 0,
+            "unchanged": 19,
+            "delta": 0.4062,
+            "clusters": 16,
+            "interval": [
+              0.3125,
+              0.5
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 0,
+            "gains": 0,
+            "losses": 0,
+            "unchanged": 16,
+            "delta": 0.0,
+            "clusters": 16,
+            "interval": [
+              0.0,
+              0.0
+            ]
+          },
+          "exact": 16
+        },
+        "shuffled": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.2013,
+          "words": {
+            "n": 32,
+            "before": 2,
+            "after": 17,
+            "gains": 17,
+            "losses": 2,
+            "unchanged": 13,
+            "delta": 0.4688,
+            "clusters": 16,
+            "interval": [
+              0.2188,
+              0.6875
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 5,
+            "gains": 5,
+            "losses": 0,
+            "unchanged": 11,
+            "delta": 0.3125,
+            "clusters": 16,
+            "interval": [
+              0.125,
+              0.5625
+            ]
+          },
+          "exact": 19
+        },
+        "trained": {
+          "full_reply_n": 32,
+          "mean_edit_rate": 0.0885,
+          "words": {
+            "n": 32,
+            "before": 2,
+            "after": 28,
+            "gains": 26,
+            "losses": 0,
+            "unchanged": 6,
+            "delta": 0.8125,
+            "clusters": 16,
+            "interval": [
+              0.6875,
+              0.9375
+            ]
+          },
+          "pairs": {
+            "n": 16,
+            "before": 0,
+            "after": 12,
+            "gains": 12,
+            "losses": 0,
+            "unchanged": 4,
+            "delta": 0.75,
+            "clusters": 16,
+            "interval": [
+              0.5,
+              0.9375
+            ]
+          },
+          "exact": 31
+        }
+      },
+      "bank": {
+        "n": 415,
+        "before": 164,
+        "after": 166,
+        "gains": 2,
+        "losses": 0,
+        "unchanged": 413,
+        "delta": 0.0048,
+        "clusters": 349,
+        "interval": [
+          0.0,
+          0.0123
+        ],
+        "changed": 4
+      }
+    }
+  }
 }

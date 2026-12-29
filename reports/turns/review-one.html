@@ -693,20 +693,57 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 @media(max-width:970px){.reviewNav{gap:10px}.reviewNav nav button{font-size:14px;padding-inline:3px}.navActions button{min-width:74px;padding-inline:8px}.navActions #next button{width:138px}.fields{grid-template-columns:1fr}}
 @media(max-width:760px){.reviewNav{display:block}.reviewNav nav button{font-size:12px}.navActions{justify-content:space-between;margin-top:8px}.reviewNav nav b{display:none}.reviewNav nav button{height:48px;line-height:1.2}.navActions button{min-height:34px}#selection .spanUnit{max-width:100%}.detail{padding:12px}.reviewNav{padding-top:4px}#wave{scroll-margin-top:190px}}
 [hidden]{display:none!important}
-#batch{align-items:center;display:flex;flex-wrap:wrap;gap:8px 15px;padding:6px 0 8px;border-bottom:1px solid var(--line);font-size:14px}
-#batch input,#batch select,#batch button{font:inherit;min-height:34px;padding:6px 10px;border:1px solid #aec1bb;background:white;border-radius:6px;color:inherit}
-#batch input{width:10em;margin-left:7px}#batch label{margin-left:auto}#batch select{font-weight:600}
-#batch button{color:var(--green);font-weight:650}#batch button:disabled{cursor:default;color:#637674;background:#f1f4f1}
-#batch button:enabled:hover{background:#e3f1ed}#batch #count{font-variant-numeric:tabular-nums}
+#practiceNotice,#batch{padding:12px 0 10px;border-bottom:1px solid var(--line);font-size:14px}
+#practiceNotice a{color:var(--green);font-weight:650;margin-left:8px}
+#batch{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
+#batch button,#batch select,#batch input{font:inherit;min-height:35px;padding:6px 10px;border:1px solid #abc0ba;background:white;border-radius:7px;color:inherit}
+#batch button,#batch select{font-weight:630;cursor:pointer}
+#batch button:enabled:hover,#batch select:hover{background:#edf5f2;border-color:#347f76}
+#batch button:disabled{cursor:default;color:#637674;background:#f1f4f1;border-color:#c7d4cf}
+#batch label{display:flex;align-items:center;gap:7px;color:#425b5e}
+#batch input{width:8.5em;color:#15383c}
+#batch #export:enabled{color:white;background:var(--green);border-color:var(--green)}
+#batch #export:enabled:hover{background:#065448}
+#batch .menu{position:relative;display:flex;align-items:center;gap:9px;font-weight:680;min-height:35px}
+#batch .menu::after{content:&quot;&quot;;width:6px;height:6px;transform:rotate(45deg);border:solid #285958;border-width:0 2px 2px 0;margin:-4px 4px 0 0}
+#batch #reply{position:absolute;inset:0;width:100%;opacity:0}
+#batch .menu:focus-within{outline:2px solid #ba791c;outline-offset:4px;border-radius:4px}
+#count,.taskList,.taskTools{display:flex;align-items:center;gap:10px}
+#count{color:#425b5e;gap:16px;font-size:13px;font-variant-numeric:tabular-nums}
+#count span{display:inline-flex;gap:6px;align-items:center}
+#count span::before,.taskList button::before{content:&quot;&quot;;width:9px;height:9px;border-radius:100%;background:white;border:1.5px solid #91a5a4;box-sizing:border-box}
+#count .working::before,.taskList .working::before{border-color:#af700f;background:linear-gradient(90deg,#bc770f 50%,#fff 50%)}
+#count .complete::before,.taskList .complete::before{content:&quot;✓&quot;;display:inline-grid;place-items:center;width:13px;height:13px;font-size:10px;font-weight:bold;background:var(--green);color:white;border:none;line-height:1}
+.taskTools{margin-left:auto}
+#batch .taskList{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;gap:6px}
+#batch .taskList button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1;font-size:13px;font-variant-numeric:tabular-nums;padding:5px 1px;min-height:30px;color:#445c60;border-color:#cbd9d4}
+#batch .taskList .working{background:#fff5e3;border-color:#e6c580;color:#7b4d08}
+#batch .taskList .complete{background:#e1f2eb;border-color:#b7d6c9;color:#035c53}
+#batch .taskList [aria-current]{background:var(--deep,#163e41);color:white;border-color:#163e41;outline:2px solid #163e41;outline-offset:1px}
+#batch .taskList [aria-current]:hover{background:#235b5e}
+#batch .taskList [aria-current].complete::before{background:white;color:var(--green)}
 #place{color:#436761;font-size:14px;margin:5px 0 0}
-@media(max-width:770px){#batch{gap:6px;justify-content:space-between;font-size:13px}#batch label{margin-left:0}#batch input{width:7.5em}#batch select,#batch button{padding-inline:6px}}
+@media(max-width:870px){
+ #batch{gap:8px 14px;padding-block:8px;font-size:13px}#batch .taskTools{margin-left:0}
+ #batch input{width:7em}#batch input,#batch button{padding-inline:8px}
+}
+@media(max-width:650px){
+ #batch{gap:7px 12px}#count{gap:10px;font-size:12px;flex-wrap:wrap}
+ #batch .taskList{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ #batch .taskTools{justify-content:space-between;width:100%;gap:5px;flex-wrap:wrap}
+ #batch .taskTools label{gap:5px}#batch .taskTools button{font-size:12px}
+ #batch .menu{min-height:25px}#batch .taskList button{min-height:29px}
+}
 &lt;/style&gt;
 
 &lt;main&gt;
+&lt;div id=&quot;practiceNotice&quot; hidden&gt;Practice · One example only &lt;a id=&quot;openQueue&quot; target=&quot;_top&quot;&gt;Open the review queue →&lt;/a&gt;&lt;/div&gt;
 &lt;div id=&quot;batch&quot; hidden&gt;
-&lt;select id=&quot;reply&quot; aria-label=&quot;Choose a reply&quot;&gt;&lt;/select&gt;&lt;span id=&quot;count&quot; role=&quot;status&quot;&gt;&lt;/span&gt;
-&lt;label&gt;Reviewer code&lt;input id=&quot;who&quot; autocomplete=&quot;off&quot; maxlength=&quot;60&quot; placeholder=&quot;Your code&quot;&gt;&lt;/label&gt;
-&lt;button id=&quot;export&quot; disabled&gt;Download completed&lt;/button&gt;
+&lt;div class=&quot;menu&quot;&gt;&lt;span id=&quot;positionLabel&quot;&gt;&lt;/span&gt;&lt;select id=&quot;reply&quot; aria-label=&quot;Choose a reply by transcript and status&quot;&gt;&lt;/select&gt;&lt;/div&gt;
+&lt;div id=&quot;count&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;complete&quot;&gt;&lt;/span&gt;&lt;span class=&quot;working&quot;&gt;&lt;/span&gt;&lt;span class=&quot;available&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;taskTools&quot;&gt;&lt;label&gt;Reviewer code&lt;input id=&quot;who&quot; autocomplete=&quot;off&quot; maxlength=&quot;60&quot; placeholder=&quot;Your code&quot;&gt;&lt;/label&gt;
+&lt;button id=&quot;export&quot; disabled&gt;Download completed&lt;/button&gt;&lt;/div&gt;
+&lt;div class=&quot;taskList&quot; id=&quot;queue&quot; role=&quot;group&quot; aria-label=&quot;Your replies&quot;&gt;&lt;/div&gt;
 &lt;/div&gt;
 &lt;div class=&quot;reviewNav&quot;&gt;&lt;nav aria-label=&quot;Rubric parts&quot;&gt;&lt;/nav&gt;&lt;div class=&quot;navActions&quot;&gt;&lt;div id=&quot;back&quot;&gt;&lt;/div&gt;&lt;div id=&quot;next&quot;&gt;&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
 &lt;div id=&quot;status&quot; role=&quot;status&quot;&gt;&lt;/div&gt;
@@ -717,7 +754,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 &lt;div class=&quot;eyebrow&quot;&gt;Transcript · Source script&lt;/div&gt;
 &lt;h2 id=&quot;transcript&quot;&gt;&lt;/h2&gt;&lt;p id=&quot;place&quot; hidden&gt;&lt;/p&gt;&lt;/div&gt;&lt;div id=&quot;ref&quot;&gt;&lt;div class=&quot;eyebrow&quot;&gt;Pronunciation guide&lt;/div&gt;&lt;p id=&quot;forms&quot;&gt;&lt;/p&gt;&lt;p id=&quot;hint&quot;&gt;&lt;/p&gt;&lt;/div&gt;
 &lt;/div&gt;
-&lt;div class=&quot;row spread&quot;&gt;&lt;strong&gt;Recording&lt;/strong&gt;&lt;span class=&quot;clock&quot; id=&quot;time&quot;&gt;&lt;/span&gt;&lt;/div&gt;
+&lt;div class=&quot;row spread&quot;&gt;&lt;strong&gt;Recording &lt;span style=&quot;font-weight:400;color:#516a6d;font-size:13px&quot;&gt;· Machine-generated speech&lt;/span&gt;&lt;/strong&gt;&lt;span class=&quot;clock&quot; id=&quot;time&quot;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;svg id=&quot;wave&quot; viewBox=&quot;0 0 500 100&quot; preserveAspectRatio=&quot;none&quot; role=&quot;slider&quot; aria-label=&quot;Seek in recording. Drag or shift plus arrow keys to select a span.&quot; tabindex=&quot;0&quot; aria-valuemin=&quot;0&quot;&gt;
 &lt;path stroke=&quot;#007367&quot; stroke-width=&quot;.93&quot; id=&quot;bars&quot; fill=&quot;none&quot;/&gt;
 &lt;g id=&quot;regions&quot;&gt;&lt;/g&gt;
@@ -785,14 +822,28 @@ function restore(){
   return saved.current;
  }catch{return 0}
 }
+function statusOf(state){
+ if(done(state))return &quot;complete&quot;;
+ return Object.keys(state.answers).length||state.spans.length||Object.values(state.extras).some(Boolean)?&quot;working&quot;:&quot;available&quot;;
+}
 function updateBatch(){
  if(!batch)return;
- const completed=drafts.filter(done).length;
- $(&quot;count&quot;).textContent=completed+&quot; of &quot;+tasks.length+&quot; completed&quot;;
- $(&quot;export&quot;).disabled=!completed;
+ const labels={complete:&quot;Complete&quot;,working:&quot;In progress&quot;,available:&quot;Available&quot;};
+ const totals={complete:0,working:0,available:0};
+ $(&quot;positionLabel&quot;).textContent=&quot;Reply &quot;+(current+1)+&quot; of &quot;+tasks.length;
  drafts.forEach((state,i)=&gt;{
-  $(&quot;reply&quot;).options[i].text=&quot;Reply &quot;+(i+1)+&quot; of &quot;+tasks.length+(done(state)?&quot; ✓&quot;:&quot;&quot;);
+  const status=statusOf(state),button=$(&quot;queue&quot;).children[i];
+  totals[status]++;
+  const text=&quot;Reply &quot;+(i+1)+&quot; · &quot;+labels[status]+&quot; — &quot;+fullText(tasks[i]);
+  $(&quot;reply&quot;).options[i].text=text;
+  button.className=status;button.title=text;button.setAttribute(&quot;aria-label&quot;,text);
+  if(i===current)button.setAttribute(&quot;aria-current&quot;,&quot;step&quot;);else button.removeAttribute(&quot;aria-current&quot;);
  });
+ for(const key of Object.keys(totals)){
+  $(&quot;count&quot;).querySelector(&quot;.&quot;+key).textContent=totals[key]+&quot; &quot;+labels[key].toLowerCase();
+ }
+ $(&quot;export&quot;).disabled=!totals.complete;
+ $(&quot;export&quot;).title=&quot;Download all completed replies, even if other replies are unfinished.&quot;;
  remember();
 }
 function loadReply(i,panel){
@@ -1143,17 +1194,28 @@ function save(){
  const text=batch?rows.map(r=&gt;JSON.stringify(r)).join(&quot;\n&quot;)+&quot;\n&quot;:JSON.stringify(rows[0],null,2);
  link.href=URL.createObjectURL(new Blob([text],{type:batch?&quot;application/x-ndjson&quot;:&quot;application/json&quot;}));
  document.body.append(link);link.click();link.remove();setTimeout(()=&gt;URL.revokeObjectURL(link.href),10000);
- $(&quot;status&quot;).textContent=batch?rows.length+&quot; completed replies included. You can edit and download again.&quot;:&quot;You can revisit any part and download your changes.&quot;;
+ $(&quot;status&quot;).textContent=batch?rows.length+&quot; completed &quot;+(rows.length===1?&quot;reply&quot;:&quot;replies&quot;)+&quot; downloaded. &quot;:&quot;You can revisit any part and download your changes.&quot;;
+ if(batch){
+  const link=make(&quot;a&quot;,&quot;Open the report&quot;);
+  link.href=&quot;report.html#reviews&quot;;link.target=&quot;_blank&quot;;link.rel=&quot;noopener&quot;;link.style.color=&quot;#006c60&quot;;
+  $(&quot;status&quot;).append(link,&quot; and choose Add reviews to include your download. You can keep editing here.&quot;);
+ }
  window.scrollTo(0,0);
 }
 if(batch){
  $(&quot;batch&quot;).hidden=false;
- tasks.forEach((t,i)=&gt;$(&quot;reply&quot;).add(new Option(&quot;Reply &quot;+(i+1),String(i))));
+ tasks.forEach((t,i)=&gt;{
+  $(&quot;reply&quot;).add(new Option(&quot;Reply &quot;+(i+1),String(i)));
+  $(&quot;queue&quot;).append(btn(String(i+1),()=&gt;loadReply(i)));
+ });
  $(&quot;reply&quot;).onchange=()=&gt;loadReply(Number($(&quot;reply&quot;).value));
  $(&quot;export&quot;).onclick=save;
- document.addEventListener(&quot;input&quot;,remember);
+ document.addEventListener(&quot;input&quot;,updateBatch);
  document.addEventListener(&quot;change&quot;,remember);
  window.addEventListener(&quot;pagehide&quot;,remember);
+}else{
+ $(&quot;practiceNotice&quot;).hidden=false;
+ $(&quot;openQueue&quot;).href=parent.location.pathname.endsWith(&quot;review-one.html&quot;)?&quot;../demo/annotation.html&quot;:&quot;../reports/demo/annotation.html&quot;;
 }
 loadReply(restore());
 &lt;/script&gt;&lt;/html&gt;

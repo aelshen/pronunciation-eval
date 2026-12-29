@@ -14,10 +14,9 @@ from .reference import reference
 from .score import THETA, WORST
 from .turn_pilot import annotation_packet
 from .turn_example import comparison
-from . import turn_signals
+from . import turn_signals, evidence, briefing
 
-REQUIRED = ("1.1", "1.2", "1.3", "2.1", "3.1", "3.2", "3.3")
-SEVERITIES = ("minor", "moderate", "major", "critical")
+from .evidence import REQUIRED, SEVERITIES
 
 
 def rubric_version():
@@ -48,10 +47,14 @@ def import_annotations(path, turns, version):
             code=row["rater"].strip().casefold()
             check(code and (uid,code) not in seen,"Missing reviewer code or duplicate submission")
             seen.add((uid,code))
+            check(all(isinstance(row.get(k,""),str) for k in ("guide_issue","other","safety_concern")),
+                  "Review notes must be text")
+            check(isinstance(row["spans"],list) and isinstance(row["ratings"],list),"Invalid spans or ratings")
             spans={}
             for span in row["spans"]:
                 a,b=span["start_seconds"],span["end_seconds"]
-                check(span["id"] not in spans and 0<=a<b<=turn["timing"]["duration_ms"]/1000+.001,
+                check(type(span["id"]) is int and span["id"]>0 and span["id"] not in spans
+                      and all(type(x) in (int,float) for x in (a,b)) and 0<=a<b<=turn["timing"]["duration_ms"]/1000+.001,
                       "Duplicate span or timestamp outside the recording")
                 spans[span["id"]]=[a,b]
             ids=[r["id"] for r in row["ratings"]]
@@ -61,12 +64,12 @@ def import_annotations(path, turns, version):
                 allowed=("Low","Moderate","High") if rating["id"]=="2.2" else ("Yes","No","Can’t tell","Does not apply")
                 check(rating["answer"] in allowed, "Unrecognized response")
                 problems=rating.get("problems",[])
-                check(bool(problems)==(rating["answer"]=="No"), "Problems must correspond to a No")
+                check(isinstance(problems,list) and bool(problems)==(rating["answer"]=="No"), "Problems must correspond to a No")
                 for issue in problems:
                     check(issue["impact"] in (*SEVERITIES,None), "Unrecognized impact")
                     check([spans[k] for k in issue["span_ids"]]==issue["spans_seconds"],"Span changed or missing")
                     for word in issue["words"]:
-                        check(0<=word["index"]<len(words) and words[word["index"]]==word["text"],"Word differs from script")
+                        check(type(word["index"]) is int and 0<=word["index"]<len(words) and words[word["index"]]==word["text"],"Word differs from script")
             by_turn[uid].append(row)
         except (KeyError,TypeError,ValueError,AttributeError,IndexError) as exc:
             raise ValueError(f"{path}, record {number}: {exc}") from exc
@@ -112,6 +115,9 @@ def collect(lib, systems, version, reserved):
             turns[uid] = dict(system=system,item=r["id"],group=item["lemma"],category=item["category"],
                               context=context, sha256=r["clip_sha256"], transcript=item["text"],
                               timing=turn_signals.timing(wav),
+                              word_check=dict(target=item["target"],passed=r["pass"],checks=r["checks"],
+                                              result=r["audio"]["verdict"],mean=r["audio"]["fit"],
+                                              peak=r["audio"]["fit_worst"],rival=r["audio"]["fit_wrong"]),
                               phones=turn_signals.phone_comparison(item,estimates.get(r["id"]),r["clip_sha256"]),
                               reserved=item["lemma"] in reserved)
     check(len({m["recognizer"] for m in manifests.values()})==1, "Use the same recognizer across voices")
@@ -251,11 +257,11 @@ def timing_report(data, rows, folder):
         def audio(name,title):
             a=example["arms"]["expanded_"+name]
             return f"[{title} · {a['gap_ms']} ms](timing.html)"
-        lines += [f"**{example['text']}**  ", "Both clips use the reference for “Boulevard”. "
+        lines += [f"**{example['text']}**", "Both clips use the reference for “Boulevard”. "
                   +audio("retained","With period")+" · "+audio("removed","Without period"), ""]
     lines += ["This test measures the longest internal quiet interval anywhere in the reply. The interval may move. "
               "Some pauses help comprehension. These exploratory re-renders establish a timing change only.", "",
-              "**What to test next**  ", "Give each listener one randomly assigned version. Ask where and when to turn before "
+              "**What to test next**", "Give each listener one randomly assigned version. Ask where and when to turn before "
               "revealing the script. Compare first-hearing detail recovery, effort and actionability. "
               "If listeners lose the qualifier, collect new directions with the same abbreviation inside and at the end of a sentence. "
               "Label both the expansion and where the instruction continues. Keep related roads and sentence patterns in one split.", ""]
@@ -268,12 +274,15 @@ def markdown(data, rows, folder):
     lines=["# Can drivers follow the complete reply?", "",
            "We screened scripted text-to-speech replies in quiet. These runs test the output side of a car assistant. "
            "They cannot show what it understood from a driver’s speech.", "",
-           "## Human judgments", ""]
+           "[Open the interactive report and add reviews](report.html) · [Annotate replies](annotation.html)", ""]
+    lines += briefing.findings(data)
+    lines += ["## Human judgments", ""]
     if data["annotations"]:
         lines += [f"**{data['annotations']} completed reviews of {data['annotated_turns']} distinct replies.** "
                   "The downloads preserve individual answers, linked words, spans and notes. No consensus rule is applied.", ""]
     else:
         lines += ["**No human ratings have been submitted for this version.**", ""]
+    lines += briefing.human_table(data)
     lines += ["We set aside related practice examples, previously reviewed words and the abbreviation study.", "",
               f"The annotation pilot includes **{data['pilot_size']} replies** sampled by category and voice, independently of automatic signals. "
               "Use it to evaluate the rubric. Its sampling mix cannot estimate the error rate in traffic.", "",
@@ -321,6 +330,7 @@ def markdown(data, rows, folder):
                   f"{controls['edited_gaps']} edited replies and {controls['original_gaps']} original replies. "
                   "The controls measure whether the checks detect this particular edit. Driver comprehension needs a listening test.", ""]
     lines += timing_report(data,rows,folder)
+    lines += briefing.training_section(data)
     lines += [f"## [Human and audio-judge rubric](<{guide}>)", "",
               "Each reviewer evaluates every word and the meaning of the whole reply. Selected words and time spans locate "
               "problems within that one review. An audio judge can answer the same questions except for personal listening effort. "
@@ -338,7 +348,8 @@ def build(system=None, reviews=None, out=None):
             check(name in lib.runs, f"Missing or invalid run {name}. {lib.excluded.get(name, [])[:2]}")
     else:
         check(not lib.excluded, "Fix incomplete runs before comparing them: "+", ".join(lib.excluded))
-        systems = list(lib.runs)
+        primary = ["kokoro", "supertonic-3"]
+        systems = primary if all(s in lib.runs for s in primary) else list(lib.runs)
     check(systems, "Run python -m preval all --system kokoro first")
     version = rubric_version()
     study = {i["lemma"] for i in lib.items.values() if is_abbreviation(i)}
@@ -346,12 +357,14 @@ def build(system=None, reviews=None, out=None):
     pairs = probe_rows(lib, manifests)
     eligible = {uid for uid,r in turns.items() if not r["reserved"]}
     path = Path(reviews) if reviews else ROOT/"reviews/turns.jsonl"
+    chosen = pilot(turns)
     annotations = {}
     if reviews or path.exists():
         check(path.is_file(),f"Missing review file {path}")
-        annotations = import_annotations(path,turns,version)
+        annotations = import_annotations(path,{uid:turns[uid] for uid in chosen},version)
     folder = Path(out) if out else ROOT/"reports/turns"
-    chosen = pilot(turns)
+    if annotations and (ROOT/"reports/demo").resolve() in (folder.resolve(), *folder.resolve().parents):
+        raise ValueError("Store ratings outside the public demo. Use --out reports/private.")
     pilot_dir = "pilot-"+fingerprint(chosen)[:10]
     for uid,r in turns.items():
         r["pilot"]=uid in chosen
@@ -364,12 +377,17 @@ def build(system=None, reviews=None, out=None):
                 timing=paired_summary(pairs) if pairs else None,
                 gap_controls=gap_controls() if "kokoro" in systems else None,
                 abbreviations=sum(is_abbreviation(it) for it in lib.items.values()))
+    data["reviewers"] = evidence.review_summary(turns)
+    data["diagnostics"] = evidence.compare_systems(lib, systems, turns)
+    data["controls"] = evidence.controls(lib) if "kokoro" in systems else {}
+    data["learning"] = evidence.studies(data["inputs"])
     packets(lib,turns,chosen,folder/pilot_dir,version)
     if pairs:
         comparison(pairs,data["timing"],folder/"timing.html")
     write(folder/"programmatic.jsonl",as_lines(dict(turn=uid,**{k:r[k] for k in
           ("system","item","sha256","transcript","context","timing","phones")}) for uid,r in turns.items()))
     write(folder/"ledger.jsonl",as_lines(dict(turn=uid,version=version,**r) for uid,r in turns.items()))
+    briefing.report(data, turns, chosen, pairs, folder)
     write(folder/"summary.json",as_json(data))
     write(folder/"report.md",markdown(data,pairs,folder))
     for s,c in data["systems"].items():
@@ -379,4 +397,5 @@ def build(system=None, reviews=None, out=None):
     print(f"{data['annotations']} guided annotations on {data['annotated_turns']} distinct replies")
     print(folder/"annotation.html")
     print(folder/"report.md")
+    print(folder/"report.html")
     return data

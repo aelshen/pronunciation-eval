@@ -1,0 +1,132 @@
+"""Summarize separate evidence sources. No model check supplies a human answer."""
+from collections import Counter, defaultdict
+from itertools import combinations
+import json
+from statistics import median
+
+from . import ROOT
+from .io import digest, read_lines
+from .library import CATEGORIES, label
+from .stats import paired
+
+REQUIRED = ("1.1", "1.2", "1.3", "2.1", "3.1", "3.2", "3.3")
+SEVERITIES = ("minor", "moderate", "major", "critical")
+# Every assigned script contains spoken words and a meaningful statement or instruction.
+ALWAYS = ("1.2", "2.1", "3.1", "3.2")
+NAMES = {"1.1":"Contextual reading", "1.2":"Sound accuracy", "1.3":"Word stress",
+         "2.1":"Speech clarity", "2.2":"Listening effort", "3.1":"Coherence",
+         "3.2":"Ambiguity", "3.3":"Actionability"}
+
+
+def verdict(answers):
+    """Apply the published rule once per reviewer and turn."""
+    if any(answers.get(k) == "No" for k in REQUIRED):
+        return "Fail"
+    if any(answers.get(k) != "Yes" for k in ALWAYS):
+        return "Unresolved"
+    if any(answers.get(k) not in ("Yes", "Does not apply") for k in REQUIRED):
+        return "Unresolved"
+    return "Pass"
+
+
+def review_summary(turns):
+    """Keep each rater's denominator separate. Never pool overlapping reviews into passes."""
+    reviewers = defaultdict(list)
+    for uid, turn in turns.items():
+        for row in turn["annotations"]:
+            reviewers[row["rater"].strip().casefold()].append((uid, row))
+    reports = []
+    for idx, rows in enumerate(reviewers.values(), 1):
+        counts, questions, effort, severity = Counter(), defaultdict(Counter), Counter(), Counter()
+        for uid, row in rows:
+            answers = {v["id"]:v["answer"] for v in row["ratings"]}
+            decision = verdict(answers)
+            counts[decision] += 1
+            effort[answers["2.2"]] += 1
+            for k in REQUIRED:
+                questions[k][answers[k]] += 1
+            issues = [p for v in row["ratings"] for p in v.get("problems", [])]
+            levels = [p["impact"] for p in issues if p.get("impact")]
+            if decision == "Fail":
+                severity[max(levels, key=SEVERITIES.index) if levels else "unspecified"] += 1
+            counts["safety_review"] += bool(row.get("safety_concern", "").strip() or "critical" in levels)
+            counts["guide_issue"] += bool(row.get("guide_issue", "").strip())
+            counts["other"] += bool(row.get("other", "").strip())
+            counts["outside_screen"] += (decision == "Fail" and turns[uid]["word_check"]["passed"])
+        reports.append(dict(reviewer=idx, reviewed=len(rows), graded=counts["Pass"]+counts["Fail"],
+                            counts=dict(counts), answers=dict(questions), effort=dict(effort),
+                            highest_impact=dict(severity)))
+    return reports
+
+
+def compare_systems(lib, systems, turns):
+    """Word diagnostics plus matched full-utterance measurements, with all denominators."""
+    result = {}
+    for system in systems:
+        records = lib.runs[system]
+        groups = {}
+        for cat in CATEGORIES:
+            rows = [r for r in records if r["category"] == cat]
+            whole = [t for t in turns.values() if t["system"] == system and t["category"] == cat]
+            values = [t["phones"]["edits_per_reference_phone"] for t in whole if t["phones"]["status"]=="measured"]
+            groups[cat] = dict(n=len(rows), flags=sum(not r["pass"] for r in rows),
+                               rival=sum(r["audio"]["verdict"] == "wrong_form" for r in rows),
+                               comparable=len(values), median_edits=median(values) if values else None,
+                               with_gap=sum(bool(t["timing"].get("gaps")) for t in whole))
+        result[system] = dict(name=label(system), total=len(records), flags=sum(not r["pass"] for r in records),
+                              categories=groups)
+    pairs = []
+    for left, right in combinations(systems, 2):
+        lookups = [{t["item"]:t for t in turns.values() if t["system"]==s} for s in (left,right)]
+        a,b = lookups
+        if a.keys() != b.keys():
+            raise ValueError("Different script sets")
+        keys = sorted(a)
+        comparable = [k for k in keys if all(x[k]["phones"]["status"] == "measured" for x in lookups)]
+        word = paired([a[k]["word_check"]["passed"] for k in keys],
+                      [b[k]["word_check"]["passed"] for k in keys], [a[k]["group"] for k in keys])
+        def numbers(rows):
+            return [rows[k]["phones"]["edits_per_reference_phone"] for k in comparable]
+        deltas = [y-x for x,y in zip(numbers(a), numbers(b), strict=True)]
+        drug = [k for k in keys if a[k]["category"] == "drug"]
+        flagged = [{k for k in drug if not side[k]["word_check"]["passed"]} for side in (a, b)]
+        overlap = dict(n=len(drug), both=len(flagged[0] & flagged[1]),
+                       left_only=len(flagged[0] - flagged[1]), right_only=len(flagged[1] - flagged[0]),
+                       with_rival=sum(bool(lib.items[k]["wrong"]) for k in drug))
+        pairs.append(dict(left=left,right=right,word=word,matched=len(comparable),drug=overlap,
+                          left_median=median(numbers(a)) if comparable else None,
+                          right_median=median(numbers(b)) if comparable else None,
+                          median_paired_change=round(median(deltas),4) if comparable else None,
+                          left_lower=sum(v>0 for v in deltas),right_lower=sum(v<0 for v in deltas),
+                          ties=sum(v==0 for v in deltas)))
+    return dict(systems=result, pairs=pairs)
+
+
+def controls(lib):
+    """Controlled requests test a known manipulation, not agreement with listeners."""
+    path = ROOT / "runs/known/results.jsonl"
+    records = read_lines(path)
+    if not records:
+        return {}
+    if len({r["clip"] for r in records}) != len(records):
+        raise ValueError("Duplicate control ID")
+    check = {r["item"] for r in records if r["kind"] == "accepted"}
+    if check != set(lib.items):
+        raise ValueError("Rebuild the controls for this script bank")
+    results = {}
+    for kind in ("accepted","wrong","planted_skipped","planted_cut_short","planted_stutter","planted_pause"):
+        rows = [r for r in records if r["kind"] == kind and r["fidelity"]]
+        results[kind] = dict(n=len(rows),flags=sum(not r["pass"] for r in rows))
+    return results
+
+
+def studies(inputs):
+    results = {}
+    for system, sha in inputs.items():
+        path = ROOT / "reports/learning" / (system+".json")
+        if not path.is_file():
+            continue
+        info = json.loads(path.read_text())
+        if info.get("baseline") == sha and info.get("system") == system:
+            results[system] = dict(sizes=info["sizes"], challenge=info["challenge"], bank=info["bank"])
+    return results

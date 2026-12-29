@@ -2,6 +2,32 @@
 
 We screened scripted text-to-speech replies in quiet. These runs test the output side of a car assistant. They cannot show what it understood from a driver’s speech.
 
+[Open the interactive report and add reviews](report.html) · [Annotate replies](annotation.html)
+
+## Where to investigate
+
+Check medication identities and time-sensitive directions first. Use a qualified reviewer to distinguish an unfamiliar but valid pronunciation from a different drug, destination or instruction. A flag by itself establishes neither a mix-up nor its consequence.
+
+The table counts **target-word flags** on the same scripts for each system. The separate whole-reply checks below include every spoken word and the timing between them.
+
+| Challenge | Kokoro | Supertonic 3 |
+|---|---:|---:|
+| Meaning in context | 18/100 | 32/100 |
+| Numbers & short forms | 37/68 | 46/68 |
+| People’s names | 25/55 | 40/55 |
+| Place names | 41/78 | 63/78 |
+| Drug names | 39/68 | 39/68 |
+| Borrowed words | 9/46 | 31/46 |
+| **All scripts** | **169/415** | **251/415** |
+
+The word check compares the fit of a draft pronunciation with the recognizer’s best path. It flags a mean penalty above 0.85, an individual sound penalty above 5, or a better fitting listed rival. These settings were selected on Kokoro controls. A flag can reflect a bad key or a recognizer error. This challenge set cannot establish a model ranking for drivers.
+
+On identical scripts, 36 passed the word check only for Supertonic 3 and 118 only for Kokoro. The paired change in passes from Kokoro to Supertonic 3 was -19.8 percentage points (95% interval -25.2 to -14.4, resampling 349 written forms together). The interval covers the mix of scripts. It excludes voice and reference uncertainty.
+
+**Medication review.** The two screens flagged 26 of the same names, with 13 more for Kokoro alone and 13 for Supertonic 3 alone. Only 10/68 scripts include an explicit alternative pronunciation to test. Ask a pharmacy reviewer to confirm identities and alternatives, including a sample that passed both. Use local speakers to verify time-sensitive directions.
+
+On 414 scripts with complete full-reply estimates for both voices, the median edits per reference sound were 0.143 for Kokoro and 0.167 for Supertonic 3. Lower values mean a closer match to the supplied script.
+
 ## Human judgments
 
 **No human ratings have been submitted for this version.**
@@ -21,7 +47,7 @@ Every available reply is measured independently of reviewer assignments. None of
 | Voice | Timed | With a gap | No gap that long | Median speech window | Median longest stretch between gaps |
 |---|---:|---:|---:|---:|---:|
 | Kokoro | 415/415 | 17 | 398 | 1770 ms | 1730 ms |
-| eSpeak NG | 415/415 | 4 | 411 | 1856 ms | 1846 ms |
+| Supertonic 3 | 415/415 | 0 | 415 | 1670 ms | 1670 ms |
 
 **Internal gaps.** Measure the whole waveform in 10 ms frames. List each stretch of quiet at least 200 ms long below -40 dB relative to the loudest frame. Ignore padding at both ends. The duration threshold is descriptive. Pauses can help comprehension.
 
@@ -30,7 +56,7 @@ Every available reply is measured independently of reviewer assignments. None of
 | Voice | Complete comparisons | Unavailable | Median edits per reference sound |
 |---|---:|---:|---:|
 | Kokoro | 415/415 | 0 | 0.143 |
-| eSpeak NG | 386/415 | 29 | 0.286 |
+| Supertonic 3 | 414/415 | 1 | 0.167 |
 
 **Sound comparison.** Compare the estimated sequence for the entire reply with the closest full script reference. Count insertions, deletions and substitutions after mapping to a shared sound inventory without stress. Each reply contributes one distance. The reference includes the surrounding sentence and known alternatives for the benchmark word. Dialect, word reductions, incomplete references and recognition errors can all change the distance. An unmapped sound or stale estimate makes the comparison unavailable.
 
@@ -57,13 +83,45 @@ Kokoro kept an internal period in 13 of 18 mid-sentence abbreviations. For each 
 
 With the reference supplied, **13 of 13 pairs that passed the word check both ways** had a shorter gap without the period. The median change across all reference pairs was -200 ms at −35 dB and -200 ms at −45 dB.
 
-**Turn left on Sunset Blvd. at the light.**  
+**Turn left on Sunset Blvd. at the light.**
 Both clips use the reference for “Boulevard”. [With period · 290 ms](timing.html) · [Without period · 60 ms](timing.html)
 
 This test measures the longest internal quiet interval anywhere in the reply. The interval may move. Some pauses help comprehension. These exploratory re-renders establish a timing change only.
 
-**What to test next**  
+**What to test next**
 Give each listener one randomly assigned version. Ask where and when to turn before revealing the script. Compare first-hearing detail recovery, effort and actionability. If listeners lose the qualifier, collect new directions with the same abbreviation inside and at the end of a sentence. Label both the expansion and where the instruction continues. Keep related roads and sentence patterns in one split.
+
+## Can a model learn which number reading fits?
+
+The same digits can name a date or a fraction, a code or a quantity. A small text reader learns from paired contexts. A fixed grammar writes out the selected reading. Each voice then synthesizes the reply. The primary outcome requires the number to pass in **both** contexts for each held-out value.
+
+### Kokoro
+
+48 training replies, 8 development replies and 32 challenge replies. No shared written values or sentence frames.
+
+| Input | Both readings passed | Word checks passed | Mean full-reply edits per sound |
+|---|---:|---:|---:|
+| Original text | 0/16 | 6/32 | 0.2745 |
+| Always date or code | 0/16 | 16/32 | 0.1884 |
+| Shuffled labels | 5/16 | 18/32 | 0.1979 |
+| Trained on context | 13/16 | 29/32 | 0.0834 |
+
+Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 3 and lost 0 passes. That comparison is exploratory.
+
+### Supertonic 3
+
+48 training replies, 8 development replies and 32 challenge replies. No shared written values or sentence frames.
+
+| Input | Both readings passed | Word checks passed | Mean full-reply edits per sound |
+|---|---:|---:|---:|
+| Original text | 0/16 | 2/32 | 0.2541 |
+| Always date or code | 0/16 | 15/32 | 0.1958 |
+| Shuffled labels | 5/16 | 17/32 | 0.2013 |
+| Trained on context | 12/16 | 28/32 | 0.0885 |
+
+Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 2 and lost 0 passes. That comparison is exploratory.
+
+Training changed the text reader. The voice weights stayed fixed. The test measures a narrow intervention on authored scripts with familiar cues. Confirm listener benefit on new recordings before expanding it.
 
 ## [Human and audio-judge rubric](<../../rubric/index.html>)
 

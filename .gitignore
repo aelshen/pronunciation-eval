@@ -18,3 +18,8 @@ reports/private/
 *.jsonl.download
 *.log
 data/reading_study/sample.jsonl
+
+# Private reviewer downloads and optional local analysis
+turns-*.jsonl
+reports/known_answer.*
+reports/learning.*
