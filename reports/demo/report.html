@@ -183,6 +183,53 @@ footer a{white-space:nowrap}.printOnly{display:none}
  .chapterText td:first-child{color:var(--sea);font-weight:650}
 }
 @media(max-width:560px){.bar nav{flex-wrap:wrap}.bar nav a{font-size:12px}#dataset .buttons{gap:7px}}
+.timingHeader{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:17px}
+#pauses{padding-top:27px}
+#timingTabs{display:inline-flex;align-items:stretch;max-width:100%;gap:4px;background:#e9efeb;border-radius:9px;padding:4px}
+#timingTabs button{font-size:15px;line-height:1.3;flex:1 1 auto;border:0;background:transparent;color:#355452;border-radius:6px;padding:9px 17px}
+#timingTabs button:hover{background:#d5e5df}
+#timingTabs [aria-selected=true],#timingTabs [aria-selected=true]:hover{background:var(--sea);color:white}
+.timingPanels>div:focus-visible{outline:2px solid var(--sea);outline-offset:5px}
+#pauses h1{font-size:clamp(32px,3.85vw,49px)}
+#pauses .lead{max-width:100ch}
+#pauses .grid{grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:clamp(18px,3.1vw,44px);margin-top:23px}
+#pauses .grid.singleColumn{display:block}
+#pauses .singleColumn aside{padding:0;border:none;margin:0}
+#pauses .grid aside{padding-left:clamp(16px,2vw,28px)}
+#pauses h2{font-size:clamp(22px,2vw,27px)}
+#case .timing{margin:15px 0 12px}
+#case .player h3{font-size:15px}
+#case aside a{display:inline-block;margin-top:9px}
+#timingScope{margin-top:8px}
+#timingTable table{margin-bottom:3px}
+#pauses .listen{margin-top:0;padding:12px 0;border-top:0}
+#pauses details p{margin-top:8px}
+#controls th:last-child,#controls td:last-child{text-align:left;padding-left:12px}
+#controls td:nth-child(2),#pauseResults td:not(:first-child){white-space:nowrap}
+#controls td:first-child{font-weight:450}
+#controls td:nth-child(2){font-weight:620}
+#pauseResults td:first-child{width:35%}
+#pauses .note{margin-top:20px}
+@media(max-width:970px){
+ #pauses .grid{grid-template-columns:minmax(0,1.45fr) minmax(290px,1fr);gap:20px}
+ #pauses .grid aside{padding-left:16px}
+}
+@media(max-width:860px){
+ #pauses .grid{display:block}
+ #pauses .grid aside{padding:17px 0 0;border:0;border-top:1px solid var(--line);margin-top:20px}
+}
+@media(max-width:610px){
+ .timingHeader{gap:10px;margin-bottom:14px}
+ #timingTabs{width:100%}#timingTabs button{flex:1;font-size:14px;padding:9px 6px}
+ #pauses .grid{margin-top:17px}
+ #controls th:last-child,#controls td:last-child{padding-left:4px}
+ #pauses .quote{font-size:21px}
+ #timingTable thead{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ #timingTable table,#timingTable tbody,#timingTable tr{display:block}
+ #timingTable td:first-child{display:block;font-weight:650;font-size:15px}
+ #timingTable td:not(:first-child){display:flex;gap:9px;justify-content:space-between;padding:6px 0}
+ #timingTable td:not(:first-child)::before{content:attr(data-heading);color:var(--soft);text-align:left}
+}
 @page{size:A4 landscape;margin:13mm 15mm}
 @media print{
  *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
@@ -218,6 +265,29 @@ footer a{white-space:nowrap}.printOnly{display:none}
  #dataset .grid{gap:25px;margin-top:17px}#dataset .note{padding-block:10px;margin-top:14px}
  #dataset .rail{margin-top:13px;padding-top:12px}#dataset h2{font-size:17.5pt}
  #dataset th,#dataset td{padding-block:6px}
+ #pauses{padding:0}
+ .timingHeader{margin-bottom:12px}
+ #pauses.hasValidation .timingPanels{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:26px}
+ #pauses.hasValidation [role=tabpanel]{display:block!important;min-width:0}
+ #timingValidation{border-left:1px solid var(--line);padding-left:22px}
+ #pauses h1{font-size:21pt;margin:0 0 8px}
+ #pauses .studyHeading{display:none}
+ #pauses h2{font-size:15pt;margin-bottom:6px}
+ #pauses,#pauses .lead,#pauses .note{font-size:10.2pt;line-height:1.32}
+ #timingTable td:first-child{white-space:nowrap}
+ #timingTable th{letter-spacing:0}
+ #pauses .grid{display:block;margin-top:10px}
+ #pauses .grid aside,#timingHeading{margin-top:10px;border:0;border-top:1px solid var(--line);padding:10px 0 0}
+ #pauses table{font-size:9.5pt;margin:6px 0;line-height:1.27}
+ #pauses th{font-size:8.6pt}
+ #pauses th,#pauses td{padding-block:4px}
+ #controls td:last-child,#controls th:last-child{padding-left:4px}
+ #pauses .muted{font-size:9.5pt;line-height:1.35}
+ #pauses .note{margin-top:10px;font-size:10pt;padding:8px 10px;break-inside:avoid}
+ #case .timing{margin:10px 0;gap:9px}
+ #case .player{padding:9px 11px}
+ #case .player h3{font-size:10.5pt;margin-bottom:3px}
+ #pauses p+p{margin-top:6px}
 }
 </style>
 </head>
@@ -283,21 +353,61 @@ footer a{white-space:nowrap}.printOnly{display:none}
 <p class="noPrint calibration"><a href="../qa/report.html" target="_blank" rel="noopener">See the separate reviewer QA simulation ↗</a></p>
 </section>
 <section id="pauses" hidden>
-<p class="kicker">03 &nbsp; / &nbsp; Timing &nbsp; · &nbsp; Full recordings</p>
-<h1 id="timingTitle"></h1>
-<p class="lead" id="timingLead"></p>
-<div class="grid">
-<div><div id="case"></div>
-<h2 id="timingHeading">Pauses inside the original replies</h2>
-<div id="timingTable" class="data"></div>
-<p class="muted">We count quiet gaps of at least 200 milliseconds, or one fifth of a second. We ignore silence at either end. A pause may help the listener.</p>
-<details class="listen noPrint"><summary>How we time a pause</summary>
-<p>We divide the audio into 10 millisecond slices. A slice counts as quiet if its level is more than 40 decibels below the loudest slice. For the experiment we keep the longest quiet interval anywhere in each reply, including intervals shorter than 200 milliseconds. The longest interval can move.</p>
-<p>A stretch is the time between gaps or the edge of speech. We find each reply’s longest stretch, then report the middle value across replies.</p>
-</details></div>
-<aside><h2>Can a word check miss a gap?</h2><div id="controls"></div></aside>
+<div class="timingHeader">
+  <p class="kicker">03 &nbsp; / &nbsp; Timing</p>
+  <div id="timingTabs" class="noPrint" role="tablist" aria-label="Timing experiments" hidden>
+    <button id="abbreviationTab" role="tab" aria-selected="true" aria-controls="timingStudy">Abbreviation timing</button>
+    <button id="validationTab" role="tab" aria-selected="false" aria-controls="timingValidation" tabindex="-1">Evaluator validation</button>
+  </div>
 </div>
-<div class="note"><strong>Next test</strong> · Play one randomly chosen version per listener, without the script. Ask where to turn and when. If people miss “at the light,” collect more directions with abbreviations and label where the sentence continues.</div>
+<div class="timingPanels">
+  <div id="timingStudy">
+    <h1 id="timingTitle" class="studyHeading">Pauses in the original recordings</h1>
+    <h1 id="printTimingTitle" class="printOnly">Abbreviation timing</h1>
+    <p class="lead" id="timingLead">We measure quiet intervals within each reply. A long pause may separate phrases or interrupt an instruction. Its duration alone cannot tell us whether the reply was clear.</p>
+    <div id="case" class="grid" hidden>
+      <div>
+        <p id="direction" class="quote"></p>
+        <div class="timing" id="directionClips"></div>
+        <p class="muted" id="directionResult"></p>
+      </div>
+      <aside>
+        <h2>Across all paired recordings</h2>
+        <p id="pairSelection"></p>
+        <p id="pairResult"></p>
+        <a class="noPrint" href="timing.html" target="_blank" rel="noopener">Compare the audio and waveforms ↗</a>
+      </aside>
+    </div>
+    <h2 id="timingHeading" class="rail" hidden>Pauses in the original recordings</h2>
+    <p id="timingScope">We count each reply with at least one internal pause of 200 ms or longer. We exclude silence before and after speech.</p>
+    <div id="timingTable" class="data"></div>
+    <details class="listen noPrint"><summary>How we measure pauses and uninterrupted speech</summary>
+      <p>We divide the recording into 10 ms intervals. An interval counts as quiet if its level is more than 40 decibels below the loudest interval. Consecutive quiet intervals form a pause.</p>
+      <p>For each reply, we measure the longest stretch of speech without a pause of 200 ms or more. The final column gives the median of those durations across replies.</p>
+    </details>
+    <div class="note" id="timingNext" hidden><strong>Proposed listening test.</strong> Randomly assign one version per listener. Ask where and when to turn without showing the script. Compare recall of “at the light.”</div>
+  </div>
+  <div id="timingValidation" role="tabpanel" aria-labelledby="validationTab" tabindex="0" hidden>
+    <h1 class="studyHeading">Which errors do the automated checks detect?</h1>
+    <h1 class="printOnly">Evaluator validation</h1>
+    <p class="lead">We tested the evaluator on a separate set of Kokoro recordings.<span class="noPrint"> We controlled the pronunciation in the first two tests and edited the audio in the other four.</span></p>
+    <div class="grid" id="validationGrid">
+      <div>
+        <h2 class="noPrint">Word pronunciation check</h2>
+        <p><span class="noPrint">The check flags a word if the audio is a poor match for all accepted pronunciations or a closer match for a known error. </span>Only the first row should pass the word check. A flag in that row is a possible false alarm.</p>
+        <div id="controls" class="data"></div>
+        <p id="controlScope" class="muted"></p>
+      </div>
+      <aside id="pauseComparison" hidden>
+        <h2>Pause detection</h2>
+        <p id="pauseMethod"></p>
+        <div id="pauseResults" class="data"></div>
+        <p id="pauseInterpretation"></p>
+      </aside>
+    </div>
+    <div class="note" id="validationLimit" hidden><strong>Interpretation.</strong> This test measures sensitivity to a pause inserted inside a word. A listening test would tell us whether a pause after an abbreviation affects comprehension.</div>
+  </div>
+</div>
 </section>
 <section id="study" hidden>
 <p class="kicker">04 &nbsp; / &nbsp; Training &nbsp; · &nbsp; Same number, different meanings</p>
@@ -1498,29 +1608,108 @@ if(parent!==window){
  send("ready");
 }
 
-const e=packet.example, p=d.timing?.expanded;
-$("timingTitle").textContent=p?"Can a period change a driving instruction?":"Where does the assistant pause?";
-$("timingLead").textContent=e?"We told Kokoro to say “Boulevard” both times. Removing only the period after “Blvd” shortened the longest pause from "+e.retained.ms+" to "+e.removed.ms+" milliseconds. The word passed both times.": "A pause can help a listener follow a long instruction or make a sentence sound finished too soon. We measure quiet time inside each reply.";
-if(e){
- const clips=el("div",undefined,"timing");
- clips.append(player("Period retained",e.retained.ms+" ms longest gap",e.retained.audio),player("Period removed",e.removed.ms+" ms longest gap",e.removed.audio));
- const a=el("a","Compare all paired recordings ↗","noPrint");a.href="timing.html";a.target="_blank";a.rel="noopener";
- $("case").append(el("p","“"+e.script+"”","quote"),clips,
-  el("p","Kokoro kept a period in "+p.pairs+" of "+d.abbreviations+" mid-sentence abbreviations. With the same pronunciation supplied, "+p.shorter_and_both_pass+" of "+p.both_pass+" pairs that passed both word checks had a shorter pause without the period. The median change was "+Math.abs(p.median_change_ms)+" ms "+(p.median_change_ms<0?"shorter.":"longer.")),a);
- $("timingHeading").className="rail"
+const timingTabs=[$("abbreviationTab"),$("validationTab")];
+const hasValidation=Boolean(d.controls?.accepted||d.gap_controls);
+function showTimingTab(index){
+ timingTabs.forEach((tab,i)=>{
+  tab.setAttribute("aria-selected",String(i===index));
+  tab.tabIndex=i===index?0:-1;
+  $(tab.getAttribute("aria-controls")).hidden=i!==index;
+ });
 }
-table($("timingTable"),["Voice","Replies","Gap ≥ 200 ms","No such gap","Median longest stretch"],all.map(s=>{
- const m=d.systems[s].programmatic;return [name(s),m.timed,m.with_gap,m.without_gap,m.median_longest_stretch_ms===null?"—":m.median_longest_stretch_ms+" ms"]
-}));
-const c=d.controls,g=d.gap_controls;
-if(c.accepted){
- const container=el("div",undefined,"data");
- table(container,["Kokoro test","Word flags"],Object.entries({accepted:"Asked for expected reading",wrong:"Asked for competing reading",planted_skipped:"Removed word",planted_cut_short:"Cut word short",planted_stutter:"Repeated start",planted_pause:"Inserted pause"}).map(([k,title])=>[title,ratio(c[k].flags,c[k].n)]));
- if(g)$("controls").append(el("p","We inserted 350 ms of silence into "+g.n+" words. The word check flagged "+g.edited_word_flags+". The pause check found "+g.edited_gaps+" and also flagged "+g.original_gaps+" of the "+g.n+" originals."));
- $("controls").append(container,el("p","These tests use deliberate changes. We still need listeners to tell us whether the pause changes their understanding.","muted"));
-}else{
- $("controls").append(el("p","Long gaps can separate useful phrases or split a word. Check the marked intervals against the complete recording."),el("p","This report has no paired manipulation study for this voice. The timing measurement is descriptive."))
+if(hasValidation){
+ $("pauses").classList.add("hasValidation");
+ $("timingTabs").hidden=false;
+ $("timingStudy").setAttribute("role","tabpanel");
+ $("timingStudy").setAttribute("aria-labelledby","abbreviationTab");
+ $("timingStudy").tabIndex=0;
+ timingTabs.forEach((tab,index)=>{
+  tab.onclick=()=>{location.hash=index?"pauses/validation":"pauses"};
+  tab.onkeydown=event=>{
+   const move={ArrowLeft:1-index,ArrowRight:1-index,Home:0,End:1};
+   if(!Object.hasOwn(move,event.key)||event.altKey||event.ctrlKey||event.metaKey)return;
+   event.preventDefault();
+   const next=timingTabs[move[event.key]];
+   next.focus({preventScroll:true});
+   next.click();
+  };
+ });
 }
+{
+ const example=packet.example, paired=d.timing?.expanded;
+ if(paired){
+  $("timingTitle").textContent=example?"Does the period in “Blvd.” affect pause duration?":"How does punctuation affect pause duration?";
+  $("timingLead").textContent=example?
+   "We asked Kokoro to say “Boulevard” in both versions. We changed only the period after “Blvd” and measured the longest pause in each unedited recording.":
+   "We generated each reply twice with the same pronunciation, voice and speed. Only the period after the abbreviation changed.";
+  $("case").hidden=false;
+  if(example){
+   $("direction").textContent="“"+example.script+"”";
+   $("directionClips").append(
+    player("With the period (Blvd.)","Longest pause · "+example.retained.ms+" ms",example.retained.audio),
+    player("Without the period (Blvd)","Longest pause · "+example.removed.ms+" ms",example.removed.audio));
+   $("directionResult").textContent=(paired.both_pass===paired.pairs?"Both recordings passed the word check for “Boulevard”. ":"")+
+     "We measured the longest pause anywhere in each reply, including pauses shorter than 200 ms.";
+   $("timingNext").hidden=false;
+  }else{
+   $("case").firstElementChild.hidden=true;
+   $("case").classList.add("singleColumn");
+  }
+  $("pairSelection").textContent="Kokoro retained the period in "+paired.pairs+" of "+d.abbreviations+
+   " mid-sentence abbreviations. We tested each of these with and without the period.";
+  const delta=paired.median_change_ms;
+  const result=paired.shorter===paired.pairs?
+    "Removing the period shortened the longest pause in all "+paired.pairs+" pairs.":
+    "Removing the period shortened the longest pause in "+paired.shorter+" of "+paired.pairs+" pairs.";
+  $("pairResult").textContent=result+" "+(delta===0?"The median change was 0 ms.":
+   "The median "+(delta<0?"decrease":"increase")+" was "+Math.abs(delta)+" milliseconds.")+
+   (paired.both_pass===paired.pairs?" Every recording passed the word check.":
+   " Both recordings passed the word check in "+paired.both_pass+" of "+paired.pairs+" pairs.");
+  $("timingHeading").hidden=false;
+ }else{
+  $("abbreviationTab").textContent="Original recordings";
+  $("printTimingTitle").textContent=$("timingTitle").textContent;
+ }
+ table($("timingTable"),["Voice","Replies measured","At least one pause ≥ 200 ms","No pause ≥ 200 ms","Median longest stretch of speech"],all.map(s=>{
+  const m=d.systems[s].programmatic;
+  return [name(s),m.timed,m.with_gap,m.without_gap,m.median_longest_stretch_ms===null?"—":m.median_longest_stretch_ms+" ms"]
+ }));
+ const c=d.controls, g=d.gap_controls;
+ const count=(n,total)=>n+" of "+total;
+ if(c?.accepted){
+  const conditions=[
+   ["accepted","Supplied an accepted pronunciation"],
+   ["wrong","Supplied a pronunciation that was wrong in context"],
+   ["planted_skipped","Deleted the entire target word"],
+   ["planted_cut_short","Removed the last 40% of the word"],
+   ["planted_stutter","Repeated the first 120 ms of the word"],
+   ["planted_pause","Inserted 350 ms of silence mid-word"]
+  ];
+  table($("controls"),["Test condition","Recordings flagged","Result"],conditions.map(([key,label])=>{
+   const {n,flags}=c[key];
+   const missed=(n-flags)+(key==="wrong"?" missed errors":" missed edits");
+   const row=[label,count(flags,n),key==="accepted"?flags+" possible false alarms":missed];
+   return key==="planted_pause"?emph(row):row;
+  }));
+  $("controlScope").textContent="Of "+c.accepted.n+" scripts, "+c.wrong.n+
+   " had a known incorrect alternative. We made each of the four edits on separate copies of "+
+   c.planted_pause.n+" recordings that passed the word check.";
+ }else{
+  $("validationGrid").firstElementChild.hidden=true;
+ }
+ if(g){
+  $("pauseComparison").hidden=false;
+  $("validationLimit").hidden=false;
+  $("pauseMethod").textContent="We ran both checks before and after inserting 350 milliseconds of silence inside a word. The pause check flags any internal pause of at least 200 ms.";
+  table($("pauseResults"),["Automated check","Originals flagged","Edited replies flagged"],[
+   ["Word pronunciation",count(0,g.n),count(g.edited_word_flags,g.n)],
+   ["Pause duration",count(g.original_gaps,g.n),count(g.edited_gaps,g.n)]]);
+  $("pauseInterpretation").textContent="The word check missed "+(g.n-g.edited_word_flags)+" of the "+g.n+" edits. "+
+   "The pause check also flagged "+g.original_gaps+" originals with existing pauses of at least 200 ms.";
+ }
+ if(!c?.accepted||!g)$("validationGrid").classList.add("singleColumn");
+}
+
 const models=Object.keys(d.learning);
 if(models.length){
  const firstStudy=d.learning[models[0]],sizes=firstStudy.sizes,total=firstStudy.challenge.trained.pairs.n;
@@ -1752,7 +1941,7 @@ function showCollectionPlan(groups){
   "Check whether pauses obscure when or where to turn. Test abbreviated instructions against written-out ones.";
 }
 
-for(const t of document.querySelectorAll(".webGuide table")){
+for(const t of document.querySelectorAll(".webGuide table, #timingTable table")){
  const labels=Array.from(t.querySelectorAll("thead th"),cell=>cell.textContent);
  for(const row of t.querySelectorAll("tbody tr")){
   Array.from(row.cells).forEach((cell,i)=>cell.dataset.heading=labels[i]||"");
@@ -1789,6 +1978,7 @@ function navigate(){
   if(id===active)link.setAttribute("aria-current","page");else link.removeAttribute("aria-current")
  }
  pauseAll();
+ if(active==="pauses"&&hasValidation)showTimingTab(chapter==="validation"?1:0);
  if(active==="dataset"&&chapter&&Array.from($("sampleChoose").options).some(o=>o.value===chapter)){
   $("sampleChoose").value=chapter;$("sampleChoose").dispatchEvent(new Event("change"));
   $("sampleChoose").focus({preventScroll:true});$("listenSample").scrollIntoView({block:"start"});
