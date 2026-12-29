@@ -21,6 +21,7 @@
     <nav class="modes" aria-label="Review pages">
       <a href="#annotation" id="toAnnotation">Annotation</a>
       <a href="#judgment" id="toRubric">Rubric</a>
+      <a href="#report" id="toReport">Report</a>
     </nav>
     <button id="browse" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12"/></svg>
@@ -226,6 +227,7 @@
 <script id="book" type="application/json">{{BOOK}}</script>
 <script id="recordings" type="application/json">{{CLIPS}}</script>
 <iframe id="taskFrame" title="Annotate a spoken reply" srcdoc="{{ANNOTATION}}" hidden></iframe>
+<iframe id="reportFrame" title="Evaluation report" hidden></iframe>
 <script>{{SCRIPT}}</script>
 </body>
 </html>

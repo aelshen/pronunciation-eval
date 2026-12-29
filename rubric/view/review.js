@@ -271,24 +271,60 @@ function locationState() {
   if (Object.hasOwn(extras,id)) return [id,id];
   return [Object.hasOwn(checks,id) ? id : '1.1', Object.hasOwn(tabIds,tab) ? tab : 'guide',letter];
 }
+const reportFrame=el("reportFrame");
+const reportOrigin=location.protocol==="file:"?"*":location.origin;
+const pathname=location.pathname;
+const practice=pathname.endsWith("/review-one.html")||pathname.endsWith("/rubric/index.html");
+const queueURL=pathname.endsWith("/rubric/index.html")?"../reports/demo/":practice||pathname.endsWith("/qa/annotation.html")?"../demo/":"";
+let reportReady=false,previousSnapshot="";
+function syncReport(){
+  if(!reportReady||reportFrame.hidden)return;
+  const rows=el("taskFrame").contentWindow?.completedForReport?.()||[];
+  const snapshot=JSON.stringify(rows);
+  const reviews=location.hash==="#report/reviews"||(rows.length>0 && previousSnapshot!==snapshot);
+  previousSnapshot=snapshot;
+  reportFrame.contentWindow.postMessage({type:"speech-report:refresh",rows,reviews},reportOrigin);
+}
+window.addEventListener("message",e=>{
+  // A local file can report its message origin as "null" even when location.origin is "file://".
+  if(e.source!==reportFrame.contentWindow)return;
+  if(e.origin!==location.origin&&!(location.protocol==="file:"&&e.origin==="null"))return;
+  if(e.data?.type==="speech-report:ready"){
+    reportReady=true;syncReport();
+  }else if(e.data?.type==="speech-report:annotation"){
+    if(queueURL)location.href=queueURL+"annotation.html";
+    else location.hash="annotation";
+  }else if(e.data?.type==="speech-report:rubric"){
+    location.hash=e.data.page==="programmatic"?"programmatic":"judgment";
+  }
+});
+el("taskFrame").addEventListener("load",syncReport);
 function navigate() {
   const task=el('taskFrame');
   const editing=location.hash==='#annotation'||(!location.hash&&document.body.dataset.start==='annotation');
+  const reporting=location.hash==="#report"||location.hash==="#report/reviews";
   task.hidden=!editing;
-  document.querySelector('.shell').hidden=editing;
-  document.body.classList.toggle('annotating',editing);
+  reportFrame.hidden=!reporting;
+  document.querySelector('.shell').hidden=editing||reporting;
+  document.body.classList.toggle('annotating',editing||reporting);
   flag(el('toAnnotation'),'aria-current','page',editing);
-  flag(el('toRubric'),'aria-current','page',!editing);
-  if(editing){
+  flag(el('toRubric'),'aria-current','page',!editing&&!reporting);
+  flag(el('toReport'),'aria-current','page',reporting);
+  if(!editing)task.contentWindow?.pauseReview?.();
+  if(!reporting&&reportReady)reportFrame.contentWindow.postMessage({type:"speech-report:pause"},reportOrigin);
+  if(editing||reporting){
     player.pause();
     el('expertPlayer').pause();
     closeDrawer();
     if(el('expert').open)el('expert').close();
-    document.title='Annotation · Pronunciation review';
+    document.title=(reporting?'Report':"Annotation")+' · Pronunciation review';
+    if(reporting){
+      if(!reportFrame.hasAttribute("src"))reportFrame.src=queueURL+"report.html";
+      else syncReport();
+    }
     window.scrollTo(0,0);
     return;
   }
-  task.contentWindow?.pauseReview?.();
   el('toRubric').href=location.hash||'#judgment';
   const [id,panel,letter] = locationState();
   const automatic = id==='programmatic';

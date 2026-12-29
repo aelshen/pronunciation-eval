@@ -6,10 +6,11 @@ import unittest
 import numpy as np
 import soundfile as sf
 
-from preval import evidence, study
+from preval import ROOT, bank, dataset, evidence, study
 from preval.experiment import scripts
+from preval.io import as_lines, read_lines
 from preval.turn_signals import edit_count, phone_comparison, timing
-from tools.check_dataset import check_requests, train_sample
+from tools.check_dataset import check_requests, protected_hashes, train_sample
 
 
 def rating(code, changes):
@@ -37,6 +38,22 @@ class AssistedReview(unittest.TestCase):
         self.assertEqual(b["counts"]["Pass"],1)
         self.assertNotIn("private",str([a,b]))
 
+    def test_report_keeps_only_linked_evidence_and_no_personal_text(self):
+        record=rating("personal-code", {"1.1":"No","1.2":"No"})
+        record["other"]="personal-notes"
+        record["spans"]=[{"id":1,"start_seconds":.2,"end_seconds":.5},
+                         {"id":2,"start_seconds":.8,"end_seconds":1.2}]
+        for answer in record["ratings"]:
+            if answer["answer"]=="No":
+                answer["problems"][0].update(words=[dict(index=2,text="personal-text")],
+                    spans_seconds=[[.2,.5]],note="personal-comment")
+        a,=evidence.review_summary({"a":dict(word_check={"passed":True},annotations=[record])})
+        row,=a["observations"]
+        self.assertEqual(row["links"],[[.2,.5]])
+        self.assertEqual(row["marked"],[2])
+        self.assertEqual(row["decision"],"Fail")
+        self.assertNotIn("personal-",str(a))
+
 
 class FullReply(unittest.TestCase):
     def test_outer_edits_count_and_missing_estimates_never_pass(self):
@@ -61,6 +78,62 @@ class FullReply(unittest.TestCase):
 
 
 class Dataset(unittest.TestCase):
+    def test_collection_numbers_follow_the_selected_recordings(self):
+        items = {r["id"]:r for r in bank.load()}
+        rows = read_lines(ROOT / "reports/demo/ledger.jsonl")
+        one = {r["turn"]:r for r in rows if r["system"]=="kokoro"}
+        plan = evidence.collection_signals(items, one, {})
+        self.assertFalse(plan["reader"])
+        self.assertTrue(all(g["split_decisions"]==0 for g in plan["groups"].values()))
+        self.assertTrue(all(set(f)=={"kokoro"} for f in plan["local"].values()))
+        units = [r for r in one.values() if items[r["item"]]["attrs"].get("type")=="unit"]
+        self.assertEqual(plan["forms"]["unit"]["n"],len(units))
+        self.assertEqual(plan["forms"]["unit"]["flags"].get("kokoro",0),
+                         sum(not r["word_check"]["passed"] for r in units))
+        both = evidence.collection_signals(items,{r["turn"]:r for r in rows},{})
+        flags = [{r["item"] for r in rows if r["category"]=="borrowed" and
+                  r["system"]==voice and not r["word_check"]["passed"]}
+                 for voice in ("kokoro","supertonic-3")]
+        self.assertEqual(both["groups"]["borrowed"]["split_decisions"], len(flags[0]^flags[1]))
+
+    def test_recording_list_has_no_reference_fields(self):
+        rows = list(dataset.prompts(bank.load()))
+        self.assertEqual(rows, read_lines(dataset.PROMPTS))
+        self.assertEqual(len({r["file"] for r in rows}), len(rows))
+        self.assertTrue(all(set(r)=={"file","text","context"} and
+                            set(r["context"]) <= {"region"} for r in rows))
+
+    def test_export_rejects_heldout_row_even_if_relabeled(self):
+        study_rows = scripts()
+        train = dataset.verified_train(study_rows)
+        inserted = next(r for r in study_rows if r["split"]=="challenge")
+        extra = list(train_sample([dict(inserted, split="train")]))
+        with TemporaryDirectory() as d:
+            path = Path(d) / "sample.jsonl"
+            path.write_text(as_lines(train+extra))
+            with self.assertRaisesRegex(ValueError, "differs from the training split"):
+                dataset.verified_train(study_rows, path)
+
+    def test_candidates_are_pending_and_cannot_reuse_evaluation_audio(self):
+        requests = dataset.requests()
+        hashes = protected_hashes(ROOT / "reports")
+        rows = dataset.verify_examples(requests, protected_hashes=hashes)
+        self.assertEqual({r["category"] for r in rows}, set(bank.SCENARIO))
+        for r in rows:
+            focus = r["focus"]
+            self.assertEqual(r["script"][focus["start"]:focus["end"]],focus["text"])
+            self.assertFalse(r["approved_for_training"] or r["accepted_readings"] or r["human_reviews"])
+        with self.assertRaisesRegex(ValueError, "evaluation audio"):
+            dataset.verify_examples(requests, protected_hashes=hashes | {rows[0]["audio"]["sha256"]})
+
+    def test_pair_cannot_be_split(self):
+        rows = dataset.requests()
+        pair = rows[0]["group"]
+        i = next(i for i,r in enumerate(rows) if i and r["group"]==pair)
+        rows[i] = dict(rows[i], split="dev" if rows[i]["split"]=="train" else "train")
+        with self.assertRaisesRegex(ValueError, "Split leak"):
+            check_requests(rows, [*bank.load(), *scripts()])
+
     def test_train_only_and_context_dependency(self):
         data = scripts()
         sample = list(train_sample(data))

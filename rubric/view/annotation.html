@@ -51,6 +51,9 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 [hidden]{display:none!important}
 #practiceNotice,#batch{padding:12px 0 10px;border-bottom:1px solid var(--line);font-size:14px}
 #practiceNotice a{color:var(--green);font-weight:650;margin-left:8px}
+#queueKind{font-size:13px;font-weight:670;color:#006a5e;background:#e1f2ec;border-radius:5px;padding:6px 9px}
+#queueKind.drill{color:#823811;background:#fff0d1}
+#queueKind a{color:inherit;margin-left:9px;text-decoration:underline;text-underline-offset:2px}
 #batch{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
 #batch button,#batch select,#batch input{font:inherit;min-height:35px;padding:6px 10px;border:1px solid #abc0ba;background:white;border-radius:7px;color:inherit}
 #batch button,#batch select{font-weight:630;cursor:pointer}
@@ -67,11 +70,12 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 #count,.taskList,.taskTools{display:flex;align-items:center;gap:10px}
 #count{color:#425b5e;gap:16px;font-size:13px;font-variant-numeric:tabular-nums}
 #count span{display:inline-flex;gap:6px;align-items:center}
+#count .complete{font-weight:680;color:var(--green)}
 #count span::before,.taskList button::before{content:"";width:9px;height:9px;border-radius:100%;background:white;border:1.5px solid #91a5a4;box-sizing:border-box}
 #count .working::before,.taskList .working::before{border-color:#af700f;background:linear-gradient(90deg,#bc770f 50%,#fff 50%)}
 #count .complete::before,.taskList .complete::before{content:"✓";display:inline-grid;place-items:center;width:13px;height:13px;font-size:10px;font-weight:bold;background:var(--green);color:white;border:none;line-height:1}
 .taskTools{margin-left:auto}
-#batch .taskList{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;gap:6px}
+#batch .taskList{display:grid;grid-template-columns:repeat(var(--reply-count,12),minmax(0,1fr));width:100%;gap:6px}
 #batch .taskList button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1;font-size:13px;font-variant-numeric:tabular-nums;padding:5px 1px;min-height:30px;color:#445c60;border-color:#cbd9d4}
 #batch .taskList .working{background:#fff5e3;border-color:#e6c580;color:#7b4d08}
 #batch .taskList .complete{background:#e1f2eb;border-color:#b7d6c9;color:#035c53}
@@ -85,7 +89,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 }
 @media(max-width:650px){
  #batch{gap:7px 12px}#count{gap:10px;font-size:12px;flex-wrap:wrap}
- #batch .taskList{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ #batch .taskList{grid-template-columns:repeat(var(--mobile-count,6),minmax(0,1fr));gap:5px}
  #batch .taskTools{justify-content:space-between;width:100%;gap:5px;flex-wrap:wrap}
  #batch .taskTools label{gap:5px}#batch .taskTools button{font-size:12px}
  #batch .menu{min-height:25px}#batch .taskList button{min-height:29px}
@@ -95,6 +99,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 <main>
 <div id="practiceNotice" hidden>Practice · One example only <a id="openQueue" target="_top">Open the review queue →</a></div>
 <div id="batch" hidden>
+<div id="queueKind"></div>
 <div class="menu"><span id="positionLabel"></span><select id="reply" aria-label="Choose a reply by transcript and status"></select></div>
 <div id="count" role="status"><span class="complete"></span><span class="working"></span><span class="available"></span></div>
 <div class="taskTools"><label>Reviewer code<input id="who" autocomplete="off" maxlength="60" placeholder="Your code"></label>
@@ -195,7 +200,7 @@ function updateBatch(){
  if(!batch)return;
  const labels={complete:"Complete",working:"In progress",available:"Available"};
  const totals={complete:0,working:0,available:0};
- $("positionLabel").textContent="Reply "+(current+1)+" of "+tasks.length;
+ $("positionLabel").textContent="Viewing reply "+(current+1);
  drafts.forEach((state,i)=>{
   const status=statusOf(state),button=$("queue").children[i];
   totals[status]++;
@@ -205,7 +210,8 @@ function updateBatch(){
   if(i===current)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");
  });
  for(const key of Object.keys(totals)){
-  $("count").querySelector("."+key).textContent=totals[key]+" "+labels[key].toLowerCase();
+  const amount=key==="complete"?totals[key]+" of "+tasks.length:totals[key];
+  $("count").querySelector("."+key).textContent=amount+" "+labels[key].toLowerCase();
  }
  $("export").disabled=!totals.complete;
  $("export").title="Download all completed replies, even if other replies are unfinished.";
@@ -562,6 +568,22 @@ function reviewRecord(state,i){
   played_fraction:Math.round((state.played||0)*1000)/1000});
  return output;
 }
+// A preview never needs notes, a reviewer code, or unfinished replies.
+function completedForReport(){
+ if(!batch||drill==="simulation")return [];
+ recordPlayback();
+ return drafts.flatMap((state,i)=>{
+  if(!done(state))return [];
+  const row=reviewRecord(state,i);
+  row.rater="current tab";
+  for(const key of ["other","guide_issue","safety_concern"])row[key]=row[key].trim()?"present":"";
+  for(const rating of row.ratings){
+   delete rating.note;
+   for(const issue of rating.problems||[])delete issue.note;
+  }
+  return [row];
+ });
+}
 function save(){
  recordPlayback();
  if(batch&&!$("who").value.trim()){
@@ -576,25 +598,28 @@ function save(){
  link.href=URL.createObjectURL(new Blob([text],{type:batch?"application/x-ndjson":"application/json"}));
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
  $("status").textContent=batch?rows.length+" completed "+(rows.length===1?"reply":"replies")+" downloaded. ":"You can revisit any part and download your changes.";
- if(drill){
-  $("status").append("Keep this calibration download separate from model reviews. ");
-  if(drill==="calibration"){
-   const results=make("a","Open calibration report");
-   results.href="report.html";results.target="_blank";results.rel="noopener";results.style.color="#006c60";
-   $("status").append(results);
-  }
- }else if(batch){
-  const link=make("a","Open the report");
-  link.href="report.html#reviews";link.target="_blank";link.rel="noopener";link.style.color="#006c60";
-  $("status").append(link," and choose Add reviews to include your download. You can keep editing here.");
+ if(batch&&drill!=="simulation"){
+  const link=make("a","See results in Report →");
+  link.href="#report/reviews";link.style.color="#006c60";
+  link.onclick=event=>{event.preventDefault();parent.location.hash="report/reviews"};
+  $("status").append(link);
  }
  window.scrollTo(0,0);
 }
 if(batch){
+ $("queue").style.setProperty("--reply-count",tasks.length);
+ $("queue").style.setProperty("--mobile-count",Math.ceil(tasks.length/2));
+ $("queueKind").textContent=drill?"Calibration · Optional":"Model evaluation";
  if(drill){
+  $("queueKind").className="drill";
   const banner=document.querySelector(".reviewScope");
   banner.replaceChildren(make("strong",drill==="simulation"?"Simulated reviewer exercise. ":"Reviewer calibration. "),
-   "Rate the full reply. Part 2 includes a dropout check. Some clips are edited or repeated. The download includes the fraction played for each recording. It stays separate from model results.");
+   "These practice clips test whether you notice speech cutting out. Some are edited or repeated. Part 2 has a dropout question. Only calibration records playback coverage. These ratings stay separate from the model evaluation.");
+  if(drill==="calibration"&&parent.location.pathname.endsWith("/qa/annotation.html")){
+   const jump=make("a","Go to model evaluation ↗");
+   jump.href="../demo/annotation.html";jump.target="_blank";jump.rel="noopener";
+   $("queueKind").append(jump);
+  }
  }
  $("batch").hidden=false;
  tasks.forEach((t,i)=>{

@@ -1,5 +1,9 @@
 # Personal inputs, downloaded models and local results
 .local-backups/
+/brief/
+/HANDOFF.md
+/START_HERE.md
+/research/
 .venv/
 .env
 .env.*
@@ -15,13 +19,21 @@ reports/turns/*
 !reports/turns/review-one.html
 reports/demo/pilot-*/
 reports/private/
+output/pdf/private/
+output/site/
 *.jsonl.download
 *.log
 data/reading_study/sample.jsonl
 
 # Private reviewer downloads and optional local analysis
 turns-*.jsonl
+model-reviews*.jsonl
+first-calibration*.jsonl
 reports/known_answer.*
 reports/learning.*
 calibration-*.jsonl
 single-reply-review.json
+
+# Local copy of the entire source tree
+output/pronunciation-eval.zip
+output/pronunciation-eval.part

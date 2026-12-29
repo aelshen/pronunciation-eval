@@ -2,24 +2,28 @@
 
 Each task is a complete assistant reply, including pauses. The written script represents the assistant's intended words. We have no recording or verified transcript of the driver's request. Only use prior context when supplied.
 
-## Add a partial review to the presentation
+## See a review in the report
 
-Open [the queue](reports/demo/annotation.html) locally. Any completed reply can be included. **Download completed** saves the current set of finished replies. In the same folder open [the report](reports/demo/report.html#reviews), select **Human review → Add reviews** and choose the latest download per reviewer together. Each import replaces the previous selection. The report rejects stale replies and duplicate reviewer/turn pairs. A failed import leaves the current display intact.
+Open [Model evaluation](https://aelshen.github.io/pronunciation-eval/reports/demo/annotation.html) or open **reports/demo/annotation.html** offline. Complete all three parts of any reply, then switch to **Report → Human review** to see it immediately. The completion count tells you how many of the 12 model replies are ready. The optional 10-reply calibration exercise is scored separately.
 
-Use **Print / Save PDF** to preserve a copy. Turn off the browser's headers and footers to keep the local file path out of a shared PDF. The report displays anonymous aggregates only. The raw JSONL contains codes, comments, spans and ratings. Store it privately. Closing the page clears imported data. The practice page cannot contribute to the pilot.
+Before closing the tab, choose **Download completed**. To reopen ratings in [the report](https://aelshen.github.io/pronunciation-eval/reports/demo/report.html#reviews), select **Add reviews**. Select one current download per reviewer for each group you want to replace. You can load model and calibration files together or separately. Identical files selected together count once. Stale replies, conflicting duplicates and simulations are rejected without changing the displayed results. **Remove imported reviews** returns to the ratings from the current tab or saved report.
+
+Use **Print / Save PDF** to preserve a copy. Turn off the browser's headers and footers to keep the local file path out of a shared PDF. The interactive report can replay the original recording and highlight linked spans. It hides reviewer codes and free text. Keep reports with personal ratings, the summary and raw downloads private. Closing the page clears temporary imports. The practice page cannot contribute to the pilot.
+
+**How to read the comparison.** The table replays each review rule on the same rated replies. The first count is how many would have gone to a person, including unresolved cases. The second is how many of that reviewer’s failed replies the rule would have included. Several marked issues on one recording count once. Agreement compares the word flag to the whole-reply grade on resolved replies only. The two checks can flag different things. Test the proposed rule on fresh material before using it to allocate work.
 
 ## Collect a pilot
 
-1. After [running a voice](README.md#run-locally), run the commands below. The builder checks script identities, audio digests, recognizer version and word scoring settings.
-2. Give each reviewer only the generated annotation.html and a unique pseudonymous code. The code identifies the reviewer across exports. Use the numbered header to see which replies are available, in progress or complete. The reply dropdown lists the scripts. The file includes the source script and a draft pronunciation guide. Review the whole reply, even when the guide explains one word.
+1. After [running a voice](README.md#run-locally), use the generated annotation page. To regenerate it from cached results, use the first command below and specify the same voice names. The builder checks script identities, audio digests, recognizer version and word scoring settings.
+2. Give each reviewer the generated annotation.html and a unique pseudonymous code. The Report tab also needs the adjacent report.html and related files. Keep a copy without prior ratings for reviewers. The code identifies the reviewer across exports. Use the numbered header to see which replies are available, in progress or complete. The reply dropdown lists the scripts. The file includes the source script and a draft pronunciation guide. Review the whole reply, even when the guide explains one word.
 3. Use Pronunciation accuracy, Intelligibility and Clarity of meaning in order. Replay freely. Rate clarity and effort based on the first impression. The transcript is visible throughout, so this is an assisted judgment.
 4. For a problem, select the words, mark one or more spans and explain what changed. Flag a disputed guide separately. A possible medication mix-up or unsafe direction warrants individual review. Record unexpected patterns even on otherwise clear replies.
 5. Download completed replies before closing the tab. The browser can preserve progress on a reload within one tab. Keep only the latest download from each reviewer. The single-reply practice page is separate.
 
 ~~~bash
 export HF_HUB_OFFLINE=1
-.venv/bin/python -m preval turns
-.venv/bin/python -m preval turns --reviews reviews/turns.jsonl --out reports/private
+.venv/bin/python -m preval turns --system kokoro,supertonic-3
+.venv/bin/python -m preval turns --system kokoro,supertonic-3 --reviews reviews/turns.jsonl --out reports/private
 ~~~
 
 For a persistent private report, use the second command after collecting reviews. For several reviewers, concatenate one current JSONL download per person into reviews/turns.jsonl. Use the same voices and runs that produced the packet. A different recording, script, rubric or region can change the reply identifier. Duplicate submissions, stale identifiers and invalid span links are rejected. Keep the report containing free text and reviewer codes private.
@@ -30,7 +34,7 @@ The pilot balances categories and voices without using automatic scores. It excl
 
 | File | What it contains |
 |---|---|
-| [report.html](reports/demo/report.html) | Interactive findings, audio pairs, private import and print view |
+| [report.html](https://aelshen.github.io/pronunciation-eval/reports/demo/report.html) | Interactive findings, audio pairs, private import and print view |
 | [report.md](reports/demo/report.md) | Assisted review coverage and separate programmatic measurements |
 | [programmatic.jsonl](reports/demo/programmatic.jsonl) | One record per output with internal gap times, longest uninterrupted stretch and full-script sound comparison |
 | [ledger.jsonl](reports/demo/ledger.jsonl) | One record per output, including availability, sample membership and any imported reviews |
@@ -49,7 +53,7 @@ export HF_HUB_OFFLINE=1
 .venv/bin/python -m preval turns
 ~~~
 
-The controlled edits pair each inserted pause with its exact source. The separate [timing demo](reports/demo/timing.html) uses mid-sentence abbreviations where Kokoro retained an internal period. It varies the reading and the period independently. Each pair has the same voice, style vector, speed and seed. The reference condition supplies the first listed expansion.
+The controlled edits pair each inserted pause with its exact source. The separate [timing demo](https://aelshen.github.io/pronunciation-eval/reports/demo/timing.html) uses mid-sentence abbreviations where Kokoro retained an internal period. It varies the reading and the period independently. Each pair has the same voice, style vector, speed and seed. The reference condition supplies the first listed expansion.
 
 The largest internal gap can move. The experiment measures its duration. To test the effect on a driver, randomly assign a single version to each listener and ask which action they understood before showing a script. Use new directions for confirmation.
 

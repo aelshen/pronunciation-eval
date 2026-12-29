@@ -1,6 +1,6 @@
 # Full-turn pronunciation rubric
 
-Open [index.html](index.html) in a browser. Choose **Human or LLM judgment** or **Programmatic checks** in the sidebar. The practice audio is embedded. Use the [annotation pilot](../reports/demo/annotation.html) to download ratings. Both pages work offline.
+Open the [interactive rubric](https://aelshen.github.io/pronunciation-eval/rubric/index.html) or open **rubric/index.html** offline. Choose **Human or LLM judgment** or **Programmatic checks** in the sidebar. The practice audio is embedded. Use the [annotation pilot](https://aelshen.github.io/pronunciation-eval/reports/demo/annotation.html) to download ratings. Both pages work offline.
 
 The transcript and guide stay visible. Reviewers can replay the complete reply. Use the first impression when answering questions about intelligibility. Keep these assisted judgments separate from unaided listening tests.
 

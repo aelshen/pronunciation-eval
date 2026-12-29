@@ -4,6 +4,17 @@
 
 We observe the assistant side of a speech-to-speech system. The controlled run uses two text-to-speech voices to hold content constant. It cannot diagnose whether the input model misunderstood a dialect, a driver’s preferred name or an earlier turn. In free-form speech, first establish the intended content independently of what the recognizer thinks it heard.
 
+## Can someone score a new folder of WAVs?
+
+We ran the [one-command workflow](README.md#run-locally) in clean source directories. Each folder held one WAV per [script](data/prompts.jsonl). Each import used a new system name and started without that voice’s synthesis cache, phone estimates or scores. Both used local FFmpeg and the installed recognizer. The Supertonic run used a fresh Python 3.11 environment with only the WAV-scoring requirements. Neither voice generator was installed in that environment.
+
+| Source of the supplied WAVs | Word flags | Timed replies | Full sound comparisons | Queue |
+|---|---:|---:|---:|---:|
+| Kokoro | 169/415 | 415/415 | 415/415 | 12 |
+| Supertonic 3 | 251/415 | 415/415 | 414/415 | 12 |
+
+Joining by script ID reproduced every audio digest, word decision, timing record and sound comparison in the [reference run](reports/demo/ledger.jsonl), including the unmapped sound in `name-benoit`. Each command wrote an interactive HTML report, a review queue and machine-readable results with zero human ratings. This checks the import and reporting path. We reused existing audio and installed weights. We did not train or evaluate a third voice.
+
 ## Coverage audit
 
 Counts come from [the script bank](data/items.jsonl) and [the paired run](reports/demo/report.md). Every pronunciation key is a draft. Categories describe how a script was selected. Reviewers can find problems anywhere in it.

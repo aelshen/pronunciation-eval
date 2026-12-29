@@ -3,7 +3,7 @@ import base64
 import json
 from pathlib import Path
 
-from . import ROOT
+from . import ROOT, bank, dataset, webguides
 from .evidence import ALWAYS, NAMES, REQUIRED, SEVERITIES
 from .io import digest, read_lines, write
 from .library import CATEGORIES, label
@@ -42,6 +42,7 @@ def listening_cases(turns,systems):
             wav = recording(dict(path=f"runs/{model}/audio/{item}.wav",sha256=r["sha256"]))
             clips.append(dict(voice=label(model), audio=wav, word=r["word_check"]["passed"],
                               distance=r["phones"].get("edits_per_reference_phone"),
+                              edits=r["phones"].get("edits"), sounds=r["phones"].get("reference_phones"),
                               ipa=r["phones"].get("estimated_ipa")))
         if clips:
             result.append(dict(title=title,script=script,
@@ -76,13 +77,21 @@ def simulation_note(directory):
             'waveform with zero playback. Neither session contributes a human rating.</p></div>')
 
 
-def report(data, turns, chosen, pairs, folder):
-    # Only the import keys and the script are required to join a review. Do not embed
-    # a reviewer code, raw text, selected words or any local path in the HTML.
-    tasks = {uid:dict(number=i, script=turns[uid]["transcript"], system=turns[uid]["system"],
-                      duration=turns[uid]["timing"]["duration_ms"],
-                      screened=turns[uid]["word_check"]["passed"])
-             for i,uid in enumerate(chosen,1)}
+def report(data, turns, chosen, pairs, folder, methods):
+    # Replay only the exact recordings reviewed. Names and excerpts come from the
+    # benchmark script, never from a reviewer's code, comments or local file paths.
+    tasks = {}
+    items = {r["id"]:r for r in bank.load()}
+    for i,uid in enumerate(chosen,1):
+        t = turns[uid]
+        word = t["word_check"]
+        path = (folder / data["pilot_dir"] / "audio" / (uid+".wav")).resolve()
+        tasks[uid] = dict(number=i, script=t["transcript"], system=t["system"],
+                          kind=items[t["item"]]["attrs"].get("type"),
+                          duration=t["timing"]["duration_ms"], category=t["category"],
+                          target=word["target"], screened=word["passed"], competition=word["rival"] is not None,
+                          audio=recording(dict(path=path,sha256=t["sha256"])),
+                          edits=t["phones"].get("edits"), sounds=t["phones"].get("reference_phones"))
     case = next((r for r in pairs if r["item"]=="number-abbreviation-blvd"), None)
     demo = None
     if case:
@@ -103,10 +112,26 @@ def report(data, turns, chosen, pairs, folder):
                 record = example["arms"][arm]
                 group[kind][arm] = dict(text=record["text"], passed=record["passed"],
                     audio=recording(dict(path=record["audio"],sha256=record["sha"])))
+    sample = dataset.report_sample()
+    sample["audio"] = {path: recording(dict(path=dataset.COLLECTION/path, sha256=sha))
+                       for path,sha in {r["audio_path"]:r["audio"]["sha256"] for r in sample["candidates"]}.items()}
     report_data = dict(version=data["version"], categories=CATEGORIES, names=NAMES, required=REQUIRED,
+                       dataset=sample,
                        always=ALWAYS, severity=SEVERITIES, tasks=tasks, example=demo,
                        learning_audio=learning, cases=listening_cases(turns,data["systems"]), data=data)
+    key_path=ROOT/"reports/qa/key.json"
+    if key_path.is_file():
+        key=json.loads(key_path.read_text())
+        report_data["calibration"]=dict(version=key["version"],tasks=[
+            {k:t[k] for k in ("turn","script","repeat_of","edit_seconds")} for t in key["tasks"]])
     template = (ROOT/"preval/briefing.html").read_text()
+    guides, private = webguides.build(folder, methods, data)
+    template = template.replace("<!--WEB-GUIDES-->", guides)
+    template = template.replace("<!--PRESENTER-->", '<a id="toNotes" href="#notes">Presenter notes</a>' if private else "")
+    template = template.replace("<!--SAMPLE-VIEW-->",(ROOT/"preval/sample_view.js").read_text())
+    template = template.replace("<!--REVIEW-INSIGHTS-->",(ROOT/"preval/review_insights.js").read_text())
+    template = template.replace("<!--REVIEW-IMPORT-->",(ROOT/"preval/review_import.js").read_text())
+    template = template.replace("<!--QA-METRICS-->",(ROOT/"qa/metrics.js").read_text())
     template = template.replace("<!--AGREEMENT-->",(ROOT/"qa/agreement.js").read_text())
     if (folder.parent/"qa/report.html").is_file():
         template = template.replace("<!--QA-NOTE-->",simulation_note(folder.parent/"qa"))
@@ -157,7 +182,7 @@ def findings(data):
     return lines
 
 
-def human_table(data):
+def human_table(data, turns):
     if not data["reviewers"]:
         return []
     lines = ["| Reviewer | Reviewed | Graded / reviewed | Passed / graded | Unresolved | Safety review |",
@@ -169,6 +194,37 @@ def human_table(data):
                      f"{c.get('Unresolved',0)} | {c['safety_review']} |")
     lines += ["", "Each row is one reviewer’s independent judgment. Unrated and unresolved turns never count as passes. "
               "See the interactive report for criterion counts and evidence outside the word screen.", ""]
+    for r in data["reviewers"]:
+        rows = r["observations"]
+        pronunciation = [x for x in rows if any(x["answers"][key]=="No" for key in ("1.1","1.2","1.3"))]
+        clear = sum(x["answers"]["2.1"]=="Yes" for x in rows)
+        easy = sum(x["answers"]["2.2"]=="Low" for x in pronunciation)
+        failed = [x for x in rows if x["decision"]=="Fail"]
+        unknown = sum(x["impact"]=="unspecified" for x in failed)
+        lines += [f"### Reviewer {r['reviewer']} · What a limited review would catch", "",
+                  f"The reviewer could make out all the words in {clear}/{len(rows)} replies and marked a "
+                  f"pronunciation concern in {len(pronunciation)}. Listening effort was low in {easy} of those. "
+                  f"Severity was unspecified on {unknown} failed replies.", "",
+                  "| Which replies go to a listener? | Replies sent | Failed replies included |",
+                  "|---|---:|---:|"]
+        for label,rule in (("Word flags",lambda t:not t["word_check"]["passed"]),
+                           ("Word flags + every medicine",lambda t:not t["word_check"]["passed"] or t["category"]=="drug"),
+                           ("Every reply",lambda t:True)):
+            sent = [x for x in rows if rule(turns[x["turn"]])]
+            caught = sum(x["decision"]=="Fail" for x in sent)
+            value = f"{caught}/{len(failed)}" if failed else "—"
+            lines.append(f"| {label} | {len(sent)}/{len(rows)} | {value} |")
+        lines += ["", "Each listener graded the entire reply. The automatic check tests one word or phrase. "
+                  "The comparison replays possible review rules on these same replies. Validate on a fresh sample.", ""]
+        for decision, passed, message in (("Fail",True,"passed the word check but raised a reviewer concern"),
+                                          ("Pass",False,"drew a word flag but passed human review"),
+                                          ("Unresolved",None,"remained unresolved")):
+            items = [turns[x["turn"]]["word_check"] for x in rows if x["decision"]==decision]
+            labels = [w["target"] for w in items if passed is None or w["passed"]==passed]
+            if labels:
+                subject="The reply" if len(labels)==1 else "The replies"
+                lines.append(f"- {subject} containing " + ", ".join(f"“{v}”" for v in labels) + f" {message}.")
+        lines.append("")
     for pair in data["agreement"]:
         lines += [f"### Reviewers {pair['a']} and {pair['b']}", "",
                   "| Check | Shared | Same / binary | Both No | Cohen’s κ |",
@@ -186,8 +242,9 @@ def training_section(data):
     if not data["learning"]:
         return []
     lines = ["## Can a model learn which number reading fits?", "",
-             "The same digits can name a date or a fraction, a code or a quantity. A small text reader learns "
-             "from paired contexts. A fixed grammar writes out the selected reading. Each voice then synthesizes the reply. "
+             "A text reader is a small program that rewrites numbers before the speech model sees a sentence. "
+             "It learns from labeled sentences when 5/8 should mean “May eighth” or “five eighths” and when five digits "
+             "represent a code or a quantity. Fixed English rules write out the selected reading. The voice stays fixed. "
              "The primary outcome requires the number to pass in **both** contexts for each held-out value.", ""]
     for model,d in data["learning"].items():
         sizes = d["sizes"]
@@ -203,7 +260,9 @@ def training_section(data):
             lines.append(f"| {title} | {p['after']}/{p['n']} | {w['after']}/{w['n']} | {distance if distance is not None else '—'} |")
         t=d["challenge"]["trained"]
         b=d["bank"]
-        lines += ["", f"Full-reply distances use {t['full_reply_n']} comparable replies. On the original bank, the "
+        lines += ["", f"The reader chose the intended written words in {t['exact']}/{sizes['challenge']} sentences. "
+                  f"The audio then passed {t['words']['after']}/{t['words']['n']} word checks. "
+                  f"Full-reply distances use {t['full_reply_n']} comparable replies. On the original bank, the "
                   f"reader changed {b['changed']} inputs. The word check gained {b['gains']} and lost {b['losses']} passes. "
                   "That comparison is exploratory.", ""]
     lines += ["Training changed the text reader. The voice weights stayed fixed. The test measures a narrow intervention "

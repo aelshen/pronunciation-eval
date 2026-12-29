@@ -268,7 +268,7 @@ def timing_report(data, rows, folder):
     return lines
 
 
-def markdown(data, rows, folder):
+def markdown(data, rows, folder, turns):
     counts=data["systems"]
     guide=os.path.relpath(ROOT/"rubric/index.html",folder)
     lines=["# Can drivers follow the complete reply?", "",
@@ -282,7 +282,7 @@ def markdown(data, rows, folder):
                   "The downloads preserve individual answers, linked words, spans and notes. No consensus rule is applied.", ""]
     else:
         lines += ["**No human ratings have been submitted for this version.**", ""]
-    lines += briefing.human_table(data)
+    lines += briefing.human_table(data, turns)
     lines += ["We set aside related practice examples, previously reviewed words and the abbreviation study.", "",
               f"The annotation pilot includes **{data['pilot_size']} replies** sampled by category and voice, independently of automatic signals. "
               "Use it to evaluate the rubric. Its sampling mix cannot estimate the error rate in traffic.", "",
@@ -314,8 +314,9 @@ def markdown(data, rows, folder):
         lines.append(f"| {label(s)} | {m['with_phone_estimate']}/{m['replies']} | "
                      f"{m['replies']-m['with_phone_estimate']} | {shown} |")
     lines += ["", "**Sound comparison.** Compare the estimated sequence for the entire reply with the closest full script "
-              "reference. Count insertions, deletions and substitutions after mapping to a shared sound inventory without stress. "
-              "Each reply contributes one distance. The reference includes the surrounding sentence and known alternatives "
+              "reference. Count the fewest sound additions, removals or replacements after mapping to a shared sound inventory "
+              "without stress. Divide by the number of reference sounds. The median is the middle score across replies. "
+              "The reference includes the surrounding sentence and known alternatives "
               "for the benchmark word. Dialect, word reductions, incomplete references and recognition errors can all change the distance. "
               "An unmapped sound or stale estimate makes the comparison unavailable.", "",
               "For context-dependent words, the script and prior context help establish what the assistant meant. A distance alone "
@@ -331,6 +332,13 @@ def markdown(data, rows, folder):
                   "The controls measure whether the checks detect this particular edit. Driver comprehension needs a listening test.", ""]
     lines += timing_report(data,rows,folder)
     lines += briefing.training_section(data)
+    dataset_guide = os.path.relpath(ROOT/"data/DATASET.md",folder)
+    lines += ["## What data should we collect?", "",
+              "[Explore the sample and download the reader labels](report.html#dataset) · "
+              f"[Dataset design, splits and verification](<{dataset_guide}>)", "",
+              "Only paired number sentences have approved text targets for learning. "
+              "The separate synthetic recordings cover all six categories and await review. "
+              "Keep the evaluation replies, reviewer examples and their close variants outside training.", ""]
     lines += [f"## [Human and audio-judge rubric](<{guide}>)", "",
               "Each reviewer evaluates every word and the meaning of the whole reply. Selected words and time spans locate "
               "problems within that one review. An audio judge can answer the same questions except for personal listening effort. "
@@ -382,15 +390,17 @@ def build(system=None, reviews=None, out=None):
     data["diagnostics"] = evidence.compare_systems(lib, systems, turns)
     data["controls"] = evidence.controls(lib) if "kokoro" in systems else {}
     data["learning"] = evidence.studies(data["inputs"])
+    data["collection"] = evidence.collection_signals(lib.items, turns, data["learning"])
     packets(lib,turns,chosen,folder/pilot_dir,version)
     if pairs:
         comparison(pairs,data["timing"],folder/"timing.html")
     write(folder/"programmatic.jsonl",as_lines(dict(turn=uid,**{k:r[k] for k in
           ("system","item","sha256","transcript","context","timing","phones")}) for uid,r in turns.items()))
     write(folder/"ledger.jsonl",as_lines(dict(turn=uid,version=version,**r) for uid,r in turns.items()))
-    briefing.report(data, turns, chosen, pairs, folder)
+    methods = markdown(data,pairs,folder,turns)
+    briefing.report(data, turns, chosen, pairs, folder, methods)
     write(folder/"summary.json",as_json(data))
-    write(folder/"report.md",markdown(data,pairs,folder))
+    write(folder/"report.md",methods)
     for s,c in data["systems"].items():
         print(f"{label(s)}: {c['programmatic']['timed']}/{c['total']} replies timed, "
               f"{c['programmatic']['with_phone_estimate']} complete phone comparisons")

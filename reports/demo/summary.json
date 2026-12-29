@@ -590,5 +590,110 @@
         "changed": 4
       }
     }
+  },
+  "collection": {
+    "groups": {
+      "homograph": {
+        "n": 100,
+        "multiple": 17,
+        "alternative": 100,
+        "stress": 46,
+        "split_decisions": 22
+      },
+      "number": {
+        "n": 68,
+        "multiple": 35,
+        "alternative": 41,
+        "stress": 0,
+        "split_decisions": 19
+      },
+      "name": {
+        "n": 55,
+        "multiple": 38,
+        "alternative": 49,
+        "stress": 0,
+        "split_decisions": 25
+      },
+      "place": {
+        "n": 78,
+        "multiple": 27,
+        "alternative": 77,
+        "stress": 0,
+        "split_decisions": 38
+      },
+      "drug": {
+        "n": 68,
+        "multiple": 19,
+        "alternative": 10,
+        "stress": 0,
+        "split_decisions": 26
+      },
+      "borrowed": {
+        "n": 46,
+        "multiple": 37,
+        "alternative": 42,
+        "stress": 0,
+        "split_decisions": 24
+      }
+    },
+    "local": {
+      "place-houston-ny": {
+        "kokoro": false,
+        "supertonic-3": false
+      },
+      "place-houston-tx": {
+        "kokoro": true,
+        "supertonic-3": true
+      },
+      "place-mackinac-mi": {
+        "kokoro": false,
+        "supertonic-3": false
+      },
+      "number-abbreviation-ave": {
+        "kokoro": false,
+        "supertonic-3": false
+      }
+    },
+    "reader": {
+      "kokoro": {
+        "text_correct_audio_flagged": 2,
+        "missed_reading": {
+          "script": "The appointment moved to 2/3.",
+          "expected": "The appointment moved to february third.",
+          "rewrite": "The appointment moved to two thirds."
+        }
+      },
+      "supertonic-3": {
+        "text_correct_audio_flagged": 3,
+        "missed_reading": {
+          "script": "The appointment moved to 2/3.",
+          "expected": "The appointment moved to february third.",
+          "rewrite": "The appointment moved to two thirds."
+        }
+      }
+    },
+    "forms": {
+      "unit": {
+        "n": 7,
+        "flags": {
+          "kokoro": 6,
+          "supertonic-3": 7
+        }
+      },
+      "abbreviation": {
+        "n": 21,
+        "flags": {
+          "kokoro": 17,
+          "supertonic-3": 19
+        }
+      },
+      "initialism": {
+        "n": 6,
+        "flags": {
+          "supertonic-3": 2,
+          "kokoro": 1
+        }
+      }
+    }
   }
 }

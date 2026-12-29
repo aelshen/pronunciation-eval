@@ -309,7 +309,7 @@ audio{width:100%;height:46px;display:block;margin:17px 0 0}
 .modes{display:flex;align-items:center;gap:4px;margin-left:auto;padding:4px;border-radius:9px;background:#0e3034}
 .modes a{font-size:14px;font-weight:600;color:#d4e9e6;padding:6px 16px;border-radius:6px}
 .modes a:hover{background:#265255}.modes a[aria-current]{background:#fff;color:var(--deep)}
-#taskFrame{display:block;width:100%;height:calc(100vh - var(--header));height:calc(100dvh - var(--header));border:0}
+#reportFrame,#taskFrame{display:block;width:100%;height:calc(100vh - var(--header));height:calc(100dvh - var(--header));border:0}
 body.annotating{overflow:hidden}
 body.annotating #browse{display:none}
 @media(max-width:730px){.bar{padding-inline:12px;gap:8px}.mark{font-size:0;gap:0}.mark svg{width:27px}.modes{margin-left:0}.modes a{padding:5px 9px;font-size:13px}.bar #browse{font-size:12px;padding:6px}}
@@ -330,6 +330,9 @@ body.annotating #browse{display:none}
  .methodPage td{display:block;width:100%!important;padding:3px 0;border:0}
  .methodPage td:nth-child(3){color:var(--muted)}
 }
+
+@media(max-width:470px){.bar .mark{display:none}.bar .modes{gap:2px}.bar .modes a{padding-inline:8px}.bar #browse{padding-inline:5px}}
+@media(max-width:360px){.bar{padding-inline:4px}.bar .modes a{padding-inline:5px}.bar #browse svg{display:none}}
 </style>
 </head>
 <body data-start="annotation">
@@ -346,6 +349,7 @@ body.annotating #browse{display:none}
     <nav class="modes" aria-label="Review pages">
       <a href="#annotation" id="toAnnotation">Annotation</a>
       <a href="#judgment" id="toRubric">Rubric</a>
+      <a href="#report" id="toReport">Report</a>
     </nav>
     <button id="browse" type="button" aria-haspopup="dialog" aria-controls="drawer" aria-expanded="false">
       <svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 3h12M2 8h12M2 13h12"/></svg>
@@ -695,6 +699,9 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 [hidden]{display:none!important}
 #practiceNotice,#batch{padding:12px 0 10px;border-bottom:1px solid var(--line);font-size:14px}
 #practiceNotice a{color:var(--green);font-weight:650;margin-left:8px}
+#queueKind{font-size:13px;font-weight:670;color:#006a5e;background:#e1f2ec;border-radius:5px;padding:6px 9px}
+#queueKind.drill{color:#823811;background:#fff0d1}
+#queueKind a{color:inherit;margin-left:9px;text-decoration:underline;text-underline-offset:2px}
 #batch{display:flex;align-items:center;flex-wrap:wrap;gap:9px 20px}
 #batch button,#batch select,#batch input{font:inherit;min-height:35px;padding:6px 10px;border:1px solid #abc0ba;background:white;border-radius:7px;color:inherit}
 #batch button,#batch select{font-weight:630;cursor:pointer}
@@ -711,11 +718,12 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 #count,.taskList,.taskTools{display:flex;align-items:center;gap:10px}
 #count{color:#425b5e;gap:16px;font-size:13px;font-variant-numeric:tabular-nums}
 #count span{display:inline-flex;gap:6px;align-items:center}
+#count .complete{font-weight:680;color:var(--green)}
 #count span::before,.taskList button::before{content:&quot;&quot;;width:9px;height:9px;border-radius:100%;background:white;border:1.5px solid #91a5a4;box-sizing:border-box}
 #count .working::before,.taskList .working::before{border-color:#af700f;background:linear-gradient(90deg,#bc770f 50%,#fff 50%)}
 #count .complete::before,.taskList .complete::before{content:&quot;✓&quot;;display:inline-grid;place-items:center;width:13px;height:13px;font-size:10px;font-weight:bold;background:var(--green);color:white;border:none;line-height:1}
 .taskTools{margin-left:auto}
-#batch .taskList{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));width:100%;gap:6px}
+#batch .taskList{display:grid;grid-template-columns:repeat(var(--reply-count,12),minmax(0,1fr));width:100%;gap:6px}
 #batch .taskList button{min-width:0;display:flex;align-items:center;justify-content:center;gap:7px;line-height:1;font-size:13px;font-variant-numeric:tabular-nums;padding:5px 1px;min-height:30px;color:#445c60;border-color:#cbd9d4}
 #batch .taskList .working{background:#fff5e3;border-color:#e6c580;color:#7b4d08}
 #batch .taskList .complete{background:#e1f2eb;border-color:#b7d6c9;color:#035c53}
@@ -729,7 +737,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 }
 @media(max-width:650px){
  #batch{gap:7px 12px}#count{gap:10px;font-size:12px;flex-wrap:wrap}
- #batch .taskList{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+ #batch .taskList{grid-template-columns:repeat(var(--mobile-count,6),minmax(0,1fr));gap:5px}
  #batch .taskTools{justify-content:space-between;width:100%;gap:5px;flex-wrap:wrap}
  #batch .taskTools label{gap:5px}#batch .taskTools button{font-size:12px}
  #batch .menu{min-height:25px}#batch .taskList button{min-height:29px}
@@ -739,6 +747,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 &lt;main&gt;
 &lt;div id=&quot;practiceNotice&quot; hidden&gt;Practice · One example only &lt;a id=&quot;openQueue&quot; target=&quot;_top&quot;&gt;Open the review queue →&lt;/a&gt;&lt;/div&gt;
 &lt;div id=&quot;batch&quot; hidden&gt;
+&lt;div id=&quot;queueKind&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;menu&quot;&gt;&lt;span id=&quot;positionLabel&quot;&gt;&lt;/span&gt;&lt;select id=&quot;reply&quot; aria-label=&quot;Choose a reply by transcript and status&quot;&gt;&lt;/select&gt;&lt;/div&gt;
 &lt;div id=&quot;count&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;complete&quot;&gt;&lt;/span&gt;&lt;span class=&quot;working&quot;&gt;&lt;/span&gt;&lt;span class=&quot;available&quot;&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;div class=&quot;taskTools&quot;&gt;&lt;label&gt;Reviewer code&lt;input id=&quot;who&quot; autocomplete=&quot;off&quot; maxlength=&quot;60&quot; placeholder=&quot;Your code&quot;&gt;&lt;/label&gt;
@@ -839,7 +848,7 @@ function updateBatch(){
  if(!batch)return;
  const labels={complete:&quot;Complete&quot;,working:&quot;In progress&quot;,available:&quot;Available&quot;};
  const totals={complete:0,working:0,available:0};
- $(&quot;positionLabel&quot;).textContent=&quot;Reply &quot;+(current+1)+&quot; of &quot;+tasks.length;
+ $(&quot;positionLabel&quot;).textContent=&quot;Viewing reply &quot;+(current+1);
  drafts.forEach((state,i)=&gt;{
   const status=statusOf(state),button=$(&quot;queue&quot;).children[i];
   totals[status]++;
@@ -849,7 +858,8 @@ function updateBatch(){
   if(i===current)button.setAttribute(&quot;aria-current&quot;,&quot;step&quot;);else button.removeAttribute(&quot;aria-current&quot;);
  });
  for(const key of Object.keys(totals)){
-  $(&quot;count&quot;).querySelector(&quot;.&quot;+key).textContent=totals[key]+&quot; &quot;+labels[key].toLowerCase();
+  const amount=key===&quot;complete&quot;?totals[key]+&quot; of &quot;+tasks.length:totals[key];
+  $(&quot;count&quot;).querySelector(&quot;.&quot;+key).textContent=amount+&quot; &quot;+labels[key].toLowerCase();
  }
  $(&quot;export&quot;).disabled=!totals.complete;
  $(&quot;export&quot;).title=&quot;Download all completed replies, even if other replies are unfinished.&quot;;
@@ -1206,6 +1216,22 @@ function reviewRecord(state,i){
   played_fraction:Math.round((state.played||0)*1000)/1000});
  return output;
 }
+// A preview never needs notes, a reviewer code, or unfinished replies.
+function completedForReport(){
+ if(!batch||drill===&quot;simulation&quot;)return [];
+ recordPlayback();
+ return drafts.flatMap((state,i)=&gt;{
+  if(!done(state))return [];
+  const row=reviewRecord(state,i);
+  row.rater=&quot;current tab&quot;;
+  for(const key of [&quot;other&quot;,&quot;guide_issue&quot;,&quot;safety_concern&quot;])row[key]=row[key].trim()?&quot;present&quot;:&quot;&quot;;
+  for(const rating of row.ratings){
+   delete rating.note;
+   for(const issue of rating.problems||[])delete issue.note;
+  }
+  return [row];
+ });
+}
 function save(){
  recordPlayback();
  if(batch&amp;&amp;!$(&quot;who&quot;).value.trim()){
@@ -1220,25 +1246,28 @@ function save(){
  link.href=URL.createObjectURL(new Blob([text],{type:batch?&quot;application/x-ndjson&quot;:&quot;application/json&quot;}));
  document.body.append(link);link.click();link.remove();setTimeout(()=&gt;URL.revokeObjectURL(link.href),10000);
  $(&quot;status&quot;).textContent=batch?rows.length+&quot; completed &quot;+(rows.length===1?&quot;reply&quot;:&quot;replies&quot;)+&quot; downloaded. &quot;:&quot;You can revisit any part and download your changes.&quot;;
- if(drill){
-  $(&quot;status&quot;).append(&quot;Keep this calibration download separate from model reviews. &quot;);
-  if(drill===&quot;calibration&quot;){
-   const results=make(&quot;a&quot;,&quot;Open calibration report&quot;);
-   results.href=&quot;report.html&quot;;results.target=&quot;_blank&quot;;results.rel=&quot;noopener&quot;;results.style.color=&quot;#006c60&quot;;
-   $(&quot;status&quot;).append(results);
-  }
- }else if(batch){
-  const link=make(&quot;a&quot;,&quot;Open the report&quot;);
-  link.href=&quot;report.html#reviews&quot;;link.target=&quot;_blank&quot;;link.rel=&quot;noopener&quot;;link.style.color=&quot;#006c60&quot;;
-  $(&quot;status&quot;).append(link,&quot; and choose Add reviews to include your download. You can keep editing here.&quot;);
+ if(batch&amp;&amp;drill!==&quot;simulation&quot;){
+  const link=make(&quot;a&quot;,&quot;See results in Report →&quot;);
+  link.href=&quot;#report/reviews&quot;;link.style.color=&quot;#006c60&quot;;
+  link.onclick=event=&gt;{event.preventDefault();parent.location.hash=&quot;report/reviews&quot;};
+  $(&quot;status&quot;).append(link);
  }
  window.scrollTo(0,0);
 }
 if(batch){
+ $(&quot;queue&quot;).style.setProperty(&quot;--reply-count&quot;,tasks.length);
+ $(&quot;queue&quot;).style.setProperty(&quot;--mobile-count&quot;,Math.ceil(tasks.length/2));
+ $(&quot;queueKind&quot;).textContent=drill?&quot;Calibration · Optional&quot;:&quot;Model evaluation&quot;;
  if(drill){
+  $(&quot;queueKind&quot;).className=&quot;drill&quot;;
   const banner=document.querySelector(&quot;.reviewScope&quot;);
   banner.replaceChildren(make(&quot;strong&quot;,drill===&quot;simulation&quot;?&quot;Simulated reviewer exercise. &quot;:&quot;Reviewer calibration. &quot;),
-   &quot;Rate the full reply. Part 2 includes a dropout check. Some clips are edited or repeated. The download includes the fraction played for each recording. It stays separate from model results.&quot;);
+   &quot;These practice clips test whether you notice speech cutting out. Some are edited or repeated. Part 2 has a dropout question. Only calibration records playback coverage. These ratings stay separate from the model evaluation.&quot;);
+  if(drill===&quot;calibration&quot;&amp;&amp;parent.location.pathname.endsWith(&quot;/qa/annotation.html&quot;)){
+   const jump=make(&quot;a&quot;,&quot;Go to model evaluation ↗&quot;);
+   jump.href=&quot;../demo/annotation.html&quot;;jump.target=&quot;_blank&quot;;jump.rel=&quot;noopener&quot;;
+   $(&quot;queueKind&quot;).append(jump);
+  }
  }
  $(&quot;batch&quot;).hidden=false;
  tasks.forEach((t,i)=&gt;{
@@ -1257,6 +1286,7 @@ if(batch){
 loadReply(restore());
 &lt;/script&gt;&lt;/html&gt;
 " hidden></iframe>
+<iframe id="reportFrame" title="Evaluation report" hidden></iframe>
 <script>'use strict';
 const el = id => document.getElementById(id);
 const {rules, checks, expert} = JSON.parse(el('book').textContent);
@@ -1530,24 +1560,60 @@ function locationState() {
   if (Object.hasOwn(extras,id)) return [id,id];
   return [Object.hasOwn(checks,id) ? id : '1.1', Object.hasOwn(tabIds,tab) ? tab : 'guide',letter];
 }
+const reportFrame=el("reportFrame");
+const reportOrigin=location.protocol==="file:"?"*":location.origin;
+const pathname=location.pathname;
+const practice=pathname.endsWith("/review-one.html")||pathname.endsWith("/rubric/index.html");
+const queueURL=pathname.endsWith("/rubric/index.html")?"../reports/demo/":practice||pathname.endsWith("/qa/annotation.html")?"../demo/":"";
+let reportReady=false,previousSnapshot="";
+function syncReport(){
+  if(!reportReady||reportFrame.hidden)return;
+  const rows=el("taskFrame").contentWindow?.completedForReport?.()||[];
+  const snapshot=JSON.stringify(rows);
+  const reviews=location.hash==="#report/reviews"||(rows.length>0 && previousSnapshot!==snapshot);
+  previousSnapshot=snapshot;
+  reportFrame.contentWindow.postMessage({type:"speech-report:refresh",rows,reviews},reportOrigin);
+}
+window.addEventListener("message",e=>{
+  // A local file can report its message origin as "null" even when location.origin is "file://".
+  if(e.source!==reportFrame.contentWindow)return;
+  if(e.origin!==location.origin&&!(location.protocol==="file:"&&e.origin==="null"))return;
+  if(e.data?.type==="speech-report:ready"){
+    reportReady=true;syncReport();
+  }else if(e.data?.type==="speech-report:annotation"){
+    if(queueURL)location.href=queueURL+"annotation.html";
+    else location.hash="annotation";
+  }else if(e.data?.type==="speech-report:rubric"){
+    location.hash=e.data.page==="programmatic"?"programmatic":"judgment";
+  }
+});
+el("taskFrame").addEventListener("load",syncReport);
 function navigate() {
   const task=el('taskFrame');
   const editing=location.hash==='#annotation'||(!location.hash&&document.body.dataset.start==='annotation');
+  const reporting=location.hash==="#report"||location.hash==="#report/reviews";
   task.hidden=!editing;
-  document.querySelector('.shell').hidden=editing;
-  document.body.classList.toggle('annotating',editing);
+  reportFrame.hidden=!reporting;
+  document.querySelector('.shell').hidden=editing||reporting;
+  document.body.classList.toggle('annotating',editing||reporting);
   flag(el('toAnnotation'),'aria-current','page',editing);
-  flag(el('toRubric'),'aria-current','page',!editing);
-  if(editing){
+  flag(el('toRubric'),'aria-current','page',!editing&&!reporting);
+  flag(el('toReport'),'aria-current','page',reporting);
+  if(!editing)task.contentWindow?.pauseReview?.();
+  if(!reporting&&reportReady)reportFrame.contentWindow.postMessage({type:"speech-report:pause"},reportOrigin);
+  if(editing||reporting){
     player.pause();
     el('expertPlayer').pause();
     closeDrawer();
     if(el('expert').open)el('expert').close();
-    document.title='Annotation · Pronunciation review';
+    document.title=(reporting?'Report':"Annotation")+' · Pronunciation review';
+    if(reporting){
+      if(!reportFrame.hasAttribute("src"))reportFrame.src=queueURL+"report.html";
+      else syncReport();
+    }
     window.scrollTo(0,0);
     return;
   }
-  task.contentWindow?.pauseReview?.();
   el('toRubric').href=location.hash||'#judgment';
   const [id,panel,letter] = locationState();
   const automatic = id==='programmatic';

@@ -36,3 +36,67 @@ assert.equal(report["Waveform + playback"].lowPlay,0);
 const some=auditReviewer(calibrationRows([rows[0]],packet,"simulation")[0]);
 assert(some.incomplete && !some.flags.length && some.same.n===0);
 console.log("Validated simulation only. No human ratings are present.");
+
+// Exercise the exact importer bundled in the customer report, using invented answers.
+// No personal downloads or browser dependencies are needed.
+const demo=fs.readFileSync(path.resolve(__dirname,"../reports/demo/report.html"),"utf8");
+assert.match(demo,/<article id="spec"/);
+assert.match(demo,/<article id="method"/);
+assert.match(demo,/href="#spec\/splits"/);
+for(const chapter of ["priorities","local","borrowed","input"]){
+  assert.ok(demo.includes('data-chapter="'+chapter+'"'));
+  assert.ok(demo.includes('href="#spec/'+chapter+'"'));
+}
+assert.ok(demo.includes("no driver audio in this run"));
+assert.doesNotMatch(demo,/href="[^"]*\.md(?:#|")/);
+assert.doesNotMatch(demo,/<article id="notes"|id="toNotes"|Private walkthrough|What to say/);
+const evidence=JSON.parse(/<script id="evidence" type="application\/json">(.*?)<\/script>/.exec(demo)[1]);
+assert(!Object.hasOwn(evidence,"savedCalibration"));
+assert.equal(evidence.calibration.version,packet.version);
+const source=demo.slice(demo.indexOf("function requireValue("),demo.indexOf("function renderCalibration("));
+const prepare=require("node:vm").runInNewContext(source+"\npreparedReviews",{
+  packet:evidence,calibrationRows,auditReviewer,compareReviewers
+});
+const [turn,task]=Object.entries(evidence.tasks)[0];
+const practice=evidence.calibration.tasks[0];
+const common={mode:"transcript_visible_unlimited_replay",rater:"test",spans:[],
+  ratings:Object.keys(evidence.names).map(id=>({id,answer:id==="2.2"?"Low":"Yes"}))};
+const model={...common,source:"human",turn,version:evidence.version,transcript:task.script};
+const control={...common,source:"calibration",turn:practice.turn,version:evidence.calibration.version,
+  transcript:practice.script,played_fraction:1,dropout:"No"};
+assert.equal(prepare([control]).model,undefined);
+assert.equal(prepare([model]).calibration,undefined);
+const combined=prepare([control,model]);
+assert.equal(combined.calibration[0].n,1);
+assert.equal(combined.model.reviews[0].reviewed,1);
+assert.throws(()=>prepare([control,rows[0]]),/Simulations/);
+assert.throws(()=>prepare([model,{...control,version:"stale"}]),/calibration queue/);
+assert.throws(()=>prepare([control,{...model,turn:practice.turn}]),/outside the current model queue/);
+assert.throws(()=>prepare([control,control]),/Duplicate/);
+console.log("Verified calibration and model imports stay separate.");
+
+// Test the workload calculation independently of the contents of any real review.
+const analyze=require("node:vm").runInNewContext(
+ fs.readFileSync(path.resolve(__dirname,"../preval/review_insights.js"),"utf8")+"\nreviewInsights");
+const testTasks={
+ a:{number:1,screened:true,category:"drug"},b:{number:2,screened:false,category:"number"},
+ c:{number:3,screened:false,category:"name"},d:{number:4,screened:false,category:"place"},
+ e:{number:5,screened:true,category:"borrowed"}
+};
+const positive=Object.fromEntries(common.ratings.map(x=>[x.id,x.answer]));
+const obs=(turn,decision,changes={})=>({turn,decision,answers:{...positive,...changes},impact:"unspecified"});
+const results=analyze([obs("a","Fail",{"1.1":no,"1.2":no}),obs("b","Pass"),obs("c","Unresolved",{"1.1":"Can’t tell"}),
+ obs("d","Fail",{"3.1":no}),obs("e","Pass")],testTasks);
+assert.deepEqual(Array.from(results.policies,p=>[p.sent,p.covered]),[[3,1],[4,2],[5,2]]);
+assert.equal(results.agreement,2);
+assert.equal(results.multiple,1);
+assert.equal(results.pronunciation.length,1);
+assert.equal(results.failed.length,2);
+assert.equal(results.missed[0].turn,"a");
+assert.equal(results.extra[0].turn,"b");
+assert.equal(results.undecided[0].turn,"c");
+assert.equal(results.missingImpact,2);
+assert.equal(analyze([obs("a","Pass")],testTasks).policies[1].covered,0);
+assert.equal(combined.model.reviews[0].observations.length,1);
+assert(!JSON.stringify(combined.model).includes('"rater"'));
+console.log("Verified routing, whole-reply counts, separate pronunciation concerns and abstentions.");

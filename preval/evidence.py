@@ -38,6 +38,7 @@ def review_summary(turns):
     reports = []
     for idx, rows in enumerate(reviewers.values(), 1):
         counts, questions, effort, severity = Counter(), defaultdict(Counter), Counter(), Counter()
+        observations = []
         for uid, row in rows:
             answers = {v["id"]:v["answer"] for v in row["ratings"]}
             decision = verdict(answers)
@@ -47,15 +48,23 @@ def review_summary(turns):
                 questions[k][answers[k]] += 1
             issues = [p for v in row["ratings"] for p in v.get("problems", [])]
             levels = [p["impact"] for p in issues if p.get("impact")]
+            impact = max(levels, key=SEVERITIES.index) if levels else "unspecified"
             if decision == "Fail":
-                severity[max(levels, key=SEVERITIES.index) if levels else "unspecified"] += 1
+                severity[impact] += 1
+            # Limit the report to anonymous answers and coordinates in the known material.
+            # A waveform selection alone does not establish which problem it described.
+            observations.append(dict(
+                turn=uid, decision=decision, answers=answers, impact=impact,
+                marked=sorted({w["index"] for p in issues for w in p.get("words", [])}),
+                links=[list(v) for v in sorted({tuple(s) for p in issues for s in p.get("spans_seconds", [])})],
+            ))
             counts["safety_review"] += bool(row.get("safety_concern", "").strip() or "critical" in levels)
             counts["guide_issue"] += bool(row.get("guide_issue", "").strip())
             counts["other"] += bool(row.get("other", "").strip())
             counts["outside_screen"] += (decision == "Fail" and turns[uid]["word_check"]["passed"])
         reports.append(dict(reviewer=idx, reviewed=len(rows), graded=counts["Pass"]+counts["Fail"],
                             counts=dict(counts), answers=dict(questions), effort=dict(effort),
-                            highest_impact=dict(severity)))
+                            highest_impact=dict(severity), observations=observations))
     return reports
 
 
@@ -123,6 +132,45 @@ def compare_systems(lib, systems, turns):
                           left_lower=sum(v>0 for v in deltas),right_lower=sum(v<0 for v in deltas),
                           ties=sum(v==0 for v in deltas)))
     return dict(systems=result, pairs=pairs)
+
+
+def collection_signals(items, turns, learning):
+    """Explain the proposed collection using this run, without treating flags as labels."""
+    outcomes = defaultdict(dict)
+    for t in turns.values():
+        outcomes[t["item"]][t["system"]] = t["word_check"]["passed"]
+    groups = {}
+    for category in CATEGORIES:
+        pool = [items[key] for key in outcomes if items[key]["category"] == category]
+        groups[category] = dict(
+            n=len(pool),
+            multiple=sum(len(r["accepted"])>1 for r in pool),
+            alternative=sum(bool(r["wrong"]) for r in pool),
+            stress=sum(r["attrs"].get("what differs")=="stress" for r in pool),
+            split_decisions=sum(len(set(outcomes[r["id"]].values()))>1 for r in pool))
+    local = {k:outcomes[k] for k in ("place-houston-ny","place-houston-tx","place-mackinac-mi",
+                                    "number-abbreviation-ave") if k in outcomes}
+    forms = {}
+    for kind in ("unit","abbreviation","initialism"):
+        keys = [k for k in outcomes if items[k]["category"]=="number" and items[k]["attrs"]["type"]==kind]
+        flags = Counter(model for k in keys for model,passed in outcomes[k].items() if not passed)
+        forms[kind] = dict(n=len(keys),flags=dict(flags))
+    # Include a worked failure only when the detailed results match the current study.
+    examples = {}
+    for system, study in learning.items():
+        rows = [r for r in read_lines(ROOT / "reports/learning" / (system+"-pairs.jsonl"))
+                if r["split"]=="challenge"]
+        stats = study["challenge"]["trained"]
+        correct = [r for r in rows if r["arms"]["trained"]["text"] == r["expected"]]
+        if (len(rows)!=stats["words"]["n"] or len(correct)!=stats["exact"] or
+                sum(r["arms"]["trained"]["passed"] for r in rows)!=stats["words"]["after"]):
+            continue
+        miss = next((r for r in rows if r["arms"]["trained"]["text"] != r["expected"]), None)
+        examples[system] = dict(
+            text_correct_audio_flagged=sum(not r["arms"]["trained"]["passed"] for r in correct),
+            missed_reading=(dict(script=miss["arms"]["raw"]["text"], expected=miss["expected"],
+                                 rewrite=miss["arms"]["trained"]["text"]) if miss else None))
+    return dict(groups=groups, local=local, reader=examples, forms=forms)
 
 
 def controls(lib):

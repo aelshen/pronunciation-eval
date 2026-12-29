@@ -2,7 +2,7 @@
 
 **Yes for some shortcuts. Agreement alone missed one completely.** Three agents used the annotation interface in muted, offline browser sessions. One agent ran two distinct clicking patterns. The four sessions were simulations. They provide no evidence about how a human hears a recording.
 
-Open [the interactive QA report](../reports/qa/report.html) locally. It can compare pairs of reviewers on any scored question, show repeat consistency and explain what triggered inspection.
+Open [the interactive QA report](https://aelshen.github.io/pronunciation-eval/reports/qa/report.html) or open **reports/qa/report.html** offline. It can compare pairs of reviewers on any scored question, show repeat consistency and explain what triggered inspection.
 
 | Simulated behavior | Found dropouts | False alarms | Consistent repeats | Low playback | Flagged for review |
 |---|---:|---:|---:|---:|---|
@@ -17,9 +17,9 @@ The always-approve session would have passed a consistency check. The waveform-o
 
 ## How to try it
 
-1. Give reviewers only the separate [calibration page](../reports/qa/annotation.html). Keep the key and report with the analyst. The original 12-reply model pilot has no additional tasks or instrumentation.
+1. Give reviewers only the separate [calibration page](https://aelshen.github.io/pronunciation-eval/reports/qa/annotation.html). Keep the key and report with the analyst. The original 12-reply model pilot has no additional tasks or instrumentation.
 2. Each person enters a different code. They use the same full rubric and replay controls. Part 2 has one extra question about speech cutting out. The page discloses that it records the fraction of each clip played. No microphone or upload is involved.
-3. Choose **Download completed**. In the QA report choose **Add calibration reviews** and select the latest export per reviewer together. This replaces the simulated demonstration in the tab. Codes and comments remain private. The main model report rejects calibration files and simulated records.
+3. Choose **Download completed**. In the main report, **Human review → Add reviews** shows calibration results separately from the 12 model replies. For a detailed comparison, choose **Add calibration reviews** in the QA report and select the latest export per reviewer together. This replaces the simulated demonstration in that tab. Codes and comments remain private. Simulations never count as human ratings.
 4. Compare dropout detections on edited recordings with false alarms on unedited sources. Look at 2.1 separately to see whether reviewers reported difficulty. Source recordings carry no assumption of correct pronunciation. Work through any disputed examples with the reviewer.
 
 ## What was controlled?

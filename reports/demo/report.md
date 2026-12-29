@@ -58,7 +58,7 @@ Every available reply is measured independently of reviewer assignments. None of
 | Kokoro | 415/415 | 0 | 0.143 |
 | Supertonic 3 | 414/415 | 1 | 0.167 |
 
-**Sound comparison.** Compare the estimated sequence for the entire reply with the closest full script reference. Count insertions, deletions and substitutions after mapping to a shared sound inventory without stress. Each reply contributes one distance. The reference includes the surrounding sentence and known alternatives for the benchmark word. Dialect, word reductions, incomplete references and recognition errors can all change the distance. An unmapped sound or stale estimate makes the comparison unavailable.
+**Sound comparison.** Compare the estimated sequence for the entire reply with the closest full script reference. Count the fewest sound additions, removals or replacements after mapping to a shared sound inventory without stress. Divide by the number of reference sounds. The median is the middle score across replies. The reference includes the surrounding sentence and known alternatives for the benchmark word. Dialect, word reductions, incomplete references and recognition errors can all change the distance. An unmapped sound or stale estimate makes the comparison unavailable.
 
 For context-dependent words, the script and prior context help establish what the assistant meant. A distance alone cannot establish that it chose the wrong reading. [Full measurements and timestamps](programmatic.jsonl)
 
@@ -93,7 +93,7 @@ Give each listener one randomly assigned version. Ask where and when to turn bef
 
 ## Can a model learn which number reading fits?
 
-The same digits can name a date or a fraction, a code or a quantity. A small text reader learns from paired contexts. A fixed grammar writes out the selected reading. Each voice then synthesizes the reply. The primary outcome requires the number to pass in **both** contexts for each held-out value.
+A text reader is a small program that rewrites numbers before the speech model sees a sentence. It learns from labeled sentences when 5/8 should mean “May eighth” or “five eighths” and when five digits represent a code or a quantity. Fixed English rules write out the selected reading. The voice stays fixed. The primary outcome requires the number to pass in **both** contexts for each held-out value.
 
 ### Kokoro
 
@@ -106,7 +106,7 @@ The same digits can name a date or a fraction, a code or a quantity. A small tex
 | Shuffled labels | 5/16 | 18/32 | 0.1979 |
 | Trained on context | 13/16 | 29/32 | 0.0834 |
 
-Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 3 and lost 0 passes. That comparison is exploratory.
+The reader chose the intended written words in 31/32 sentences. The audio then passed 29/32 word checks. Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 3 and lost 0 passes. That comparison is exploratory.
 
 ### Supertonic 3
 
@@ -119,9 +119,15 @@ Full-reply distances use 32 comparable replies. On the original bank, the reader
 | Shuffled labels | 5/16 | 17/32 | 0.2013 |
 | Trained on context | 12/16 | 28/32 | 0.0885 |
 
-Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 2 and lost 0 passes. That comparison is exploratory.
+The reader chose the intended written words in 31/32 sentences. The audio then passed 28/32 word checks. Full-reply distances use 32 comparable replies. On the original bank, the reader changed 4 inputs. The word check gained 2 and lost 0 passes. That comparison is exploratory.
 
 Training changed the text reader. The voice weights stayed fixed. The test measures a narrow intervention on authored scripts with familiar cues. Confirm listener benefit on new recordings before expanding it.
+
+## What data should we collect?
+
+[Explore the sample and download the reader labels](report.html#dataset) · [Dataset design, splits and verification](<../../data/DATASET.md>)
+
+Only paired number sentences have approved text targets for learning. The separate synthetic recordings cover all six categories and await review. Keep the evaluation replies, reviewer examples and their close variants outside training.
 
 ## [Human and audio-judge rubric](<../../rubric/index.html>)
 
