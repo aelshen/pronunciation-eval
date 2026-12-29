@@ -3,7 +3,7 @@ import base64
 import io
 
 
-def annotation_packet(tasks, folder):
+def annotation_packet(tasks, folder, *, calibration=None):
     """Embed each full recording with its script, context and guide, without model identity or scores."""
     import numpy as np
     import soundfile as sf
@@ -24,4 +24,9 @@ def annotation_packet(tasks, folder):
                             audio=base64.b64encode(raw).decode("ascii")))
     if not replies:
         raise ValueError("No eligible replies in this pilot.")
-    return annotation_page(build({"tasks":replies}))
+    packet = {"tasks":replies}
+    if calibration:
+        if calibration not in {"simulation","calibration"}:
+            raise ValueError("Unknown calibration source")
+        packet["calibration"] = calibration
+    return annotation_page(build(packet))

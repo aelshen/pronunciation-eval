@@ -28,6 +28,10 @@ Counts come from [the script bank](data/items.jsonl) and [the paired run](report
 | Treat an unfamiliar variant as an error | Accept documented variants, record guide disputes and review with qualified speakers. | The word screen flagged 10/415 requests for the reference reading and missed 9/319 requested alternatives. A synthesis request is not verified audio truth. |
 | Skip hard cases or rely on a majority | Show unresolved coverage, reviewer-specific counts and all safety concerns. Reject duplicate exports and changed scripts. | No population estimate or consensus from a convenient pilot. |
 
+## Can a reviewer get through without listening?
+
+In the [separate QA exercise](qa/README.md), an automated reviewer approved everything. It matched both of its own repeated judgments but missed all four inserted dropouts. A waveform-only strategy found all four with no playback. The first triggered missed-edit and playback checks. The second triggered the playback check. A third strategy played every clip on mute, detected three dropouts and triggered no flags. The exercise exposes limits of each safeguard. None of the simulations supplies a listener judgment.
+
 ## How to establish listener relevance
 
 1. Freeze an independent set of new directions, medication notifications, names and everyday controls. Draw from flagged and unflagged replies. Include matched target-pass pairs with a changed pause. Hold out the published examples and their families. Assign one version of each pair to a listener before showing any text.

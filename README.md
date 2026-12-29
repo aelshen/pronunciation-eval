@@ -2,15 +2,17 @@
 
 **Can the driver understand the whole reply and act on it?** Compare spoken output, locate a problem in the audio and turn the findings into specific training examples.
 
-[Customer PDF](output/pdf/pronunciation-report.pdf) · [Results and methods](reports/demo/report.md) · [Rubric](FRAMEWORK.md) · [Dataset](data/DATASET.md) · [Validation and limitations](VALIDATION.md)
+[Customer PDF](output/pdf/pronunciation-report.pdf) · [Results and methods](reports/demo/report.md) · [Rubric](FRAMEWORK.md) · [Dataset](data/DATASET.md) · [Validation and limitations](VALIDATION.md) · [Reviewer QA](qa/README.md)
 
 ## Open the demo
 
 [Download the repository](https://github.com/aelshen/pronunciation-eval/archive/refs/heads/main.zip), extract it and open **reports/demo/report.html** in a browser. The HTML pages work offline with embedded, machine-generated speech. GitHub displays HTML as source. No installation, account or model downloads are needed to review the examples.
 
+- **Compare voices.** Expand **Play whole replies from all six categories** in Findings. Switch between the noun and verb readings of “resume” or compare Houston in Manhattan and Texas. The examples are separate from the pilot.
 - **Hear the issue.** In the report, choose **Timing**. The same navigation instruction passed the word check twice. Its longest internal pause changed from 290 ms to 60 ms. Listen for how the final phrase connects to the turn. Whether this matters to drivers remains a testable question.
 - **Rate a few replies.** Open [annotation.html](reports/demo/annotation.html). The header shows 12 available replies and tracks completed or unfinished work. Each task covers a whole reply. Replay freely, mark one or more spans, drag either edge, attach words and add a reason. The question marks and **Rubric** open the decision criteria. A [single practice task](reports/turns/review-one.html) is separate.
 - **Add your judgments.** Enter a reviewer code and choose **Download completed** before closing the tab. In [report.html](reports/demo/report.html), choose **Human review → Add reviews** and select that file. **Print / Save PDF** captures the aggregate results. The browser keeps imports in memory and never uploads them. See [the review guide](TURN_EVAL.md) for multiple reviewers and private reports.
+- **Stress-test the reviewers.** [Reviewer QA](qa/README.md) shows how an always-approve simulation agreed on both repeats and missed every inserted dropout. A waveform-only simulation found every dropout without playing audio. These were artificial strategies in a separate queue. The model report accepts only the real pilot format.
 
 ## What the comparison means
 

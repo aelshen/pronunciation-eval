@@ -70,3 +70,7 @@ The final command rebuilds the report from completed runs and any matching studi
 ## Interpret one person's results
 
 A clear **No** on any required check fails that reply once. A **Can’t tell** leaves it unresolved unless another check failed. The scripts here all contain spoken words and a message, so **Does not apply** on sound accuracy, speech clarity, coherence or ambiguity needs review. Context-dependent readings, multisyllabic stress and actionability can genuinely be inapplicable. Effort is a separate description. Each person's pass fraction uses graded replies and shows coverage. A safety note causes follow-up even on a pass. Neither a machine estimate nor a second reviewer overrides the first person's answers.
+
+## Compare overlapping reviews
+
+When at least two people submit ratings, the HTML and Markdown reports show their overlap per scored question, the number of matching binary decisions, shared negative judgments and Cohen’s kappa where defined. The denominator excludes uncertainty and inapplicable answers. Inspect the counts first, especially in a short pilot. For a check on the same person's consistency, use the separate [reviewer calibration exercise](qa/README.md). Its calibration and simulated records cannot be imported into the model pilot.

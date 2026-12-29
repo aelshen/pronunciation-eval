@@ -23,3 +23,5 @@ data/reading_study/sample.jsonl
 turns-*.jsonl
 reports/known_answer.*
 reports/learning.*
+calibration-*.jsonl
+single-reply-review.json

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviewer calibration · Speech evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfcf8;color:#15363b;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#153c40;color:white}.wrap,main{width:min(1190px,91%);margin:auto}.wrap,.row{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap}.wrap{padding-block:16px;font-weight:630}
+a{color:#006c62;text-underline-offset:3px}header a{color:#cce5df;font-size:15px;font-weight:500}
+h1,h2{font-weight:400;letter-spacing:-.035em;font-family:Georgia,serif;line-height:1.1;margin:6px 0 14px}h1{font-size:clamp(34px,4vw,52px)}h2{font-size:27px;margin-top:0}
+p,h3{margin:0}p+p{margin-top:9px}main{padding:30px 0 60px}section{margin-top:28px}h3{font-size:17px}
+.eyebrow{font-weight:690;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#006e64}
+.lead{font-size:18px;color:#365557;max-width:88ch}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin:20px 0 10px}
+button,.button,select{background:white;color:#15383f;font:inherit;font-size:14px;cursor:pointer;border:1px solid #9fb9b6;border-radius:7px;text-decoration:none;padding:9px 14px;font-weight:600}
+.primary{background:#006f64;color:white;border-color:#006f64}button:hover,.button:hover{box-shadow:0 0 0 2px #cfdfdb}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e18838;outline-offset:3px}
+.note{margin-top:21px;padding:15px 20px;border-left:3px solid #00756a;background:#e0efe9}
+.demo{color:#713d18;background:#fff0d9;border-left-color:#a84d11}.quiet,small{color:#516969;font-size:14px;line-height:1.45}.bad{color:#8b3c16;font-weight:570}.ok{color:#006c60;font-weight:600}
+.sheet{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin:3px 0 12px}
+th,td{text-align:right;padding:10px 15px 10px 0;border-bottom:1px solid #ccd9d5}
+th{color:#506869;font-size:13px;vertical-align:bottom}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:570}
+#checks td:last-child,#checks th:last-child{text-align:left;padding-left:18px}
+tbody tr:hover{background:#f1f5f1}
+details{margin-top:18px;border-top:1px solid #cfdcd5;padding-top:13px}summary{font-weight:630;color:#006d63;cursor:pointer}
+details>p,details>div{margin-top:12px}
+.columns{display:grid;grid-template-columns:1.12fr 1fr;gap:36px}.columns>div{min-width:0}aside{border-left:1px solid #cddbd5;padding-left:24px}
+#status{font-weight:620}#pairs td:first-child{min-width:220px}#pairs td,#within td{padding-block:8px}
+@media(max-width:850px){.columns{display:block}aside{border-top:1px solid #cddbd5;border-left:none;margin-top:20px;padding:18px 0 0}table{font-size:14px}th,td{padding-right:10px}#pairs td:first-child{min-width:136px}}
+@media print{header,.tools,.noPrint{display:none}main{width:100%;padding:0}body{font-size:11pt}h1{font-size:25pt}h2{font-size:17pt}table{font-size:10pt}.sheet{overflow:visible}tr,.note{break-inside:avoid}.note{print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin-top:15px}}
+</style></head>
+<body>
+<header><div class="wrap">In-car speech &nbsp; / &nbsp; Reviewer calibration<a href="../demo/report.html#reviews">Return to model report ↗</a></div></header>
+<main>
+<div class="eyebrow">Separate quality exercise &nbsp; · &nbsp; Machine-generated speech</div>
+<h1>Can a reviewer pass without listening?</h1>
+<p class="lead" id="design"></p>
+<div class="tools">
+<a href="annotation.html" target="_blank" rel="noopener" class="button">Open calibration queue ↗</a>
+<button class="primary" id="add">Add calibration reviews</button><input type="file" accept=".jsonl,.ndjson" multiple hidden id="files">
+<button id="clear" hidden>Remove imported reviews</button>
+<span id="status" role="status"></span>
+</div>
+<div class="quiet noPrint">Choose the latest calibration download per person together. Files stay in this tab. Each import replaces the current display.</div>
+<div class="note demo" id="notice"></div>
+<section id="report">
+<h2 id="headline">Which patterns warrant a second look?</h2>
+<div class="sheet" id="checks"></div>
+<p id="coverage" class="quiet"></p>
+<div class="note" id="lesson"></div>
+<section>
+<div class="row"><h2>Do the judgments agree?</h2>
+<label>Compare &nbsp;<select id="criterion" aria-label="Select an agreement question"></select></label></div>
+<div class="columns">
+<div><h3>Between reviewers</h3>
+<div class="sheet" id="pairs"></div>
+<p class="quiet">One entry per shared source. κ is Cohen’s kappa, adjusted for chance. A dash means too little data or no variation to estimate it.</p>
+</div>
+<aside><h3>Same reviewer, repeated recording</h3>
+<div class="sheet" id="within"></div>
+<p class="quiet">An exact copy has a different task ID. Agreement includes only Yes/No pairs. A consistent person can still be wrong every time.</p>
+</aside>
+</div>
+</section>
+<details><summary>How did the edits affect the speech clarity check?</summary>
+<p>Rubric 2.1 asks whether every word was clear on first hearing. The transcript and waveform are visible. Count a “No” separately on edited and unchanged replies. Any other pronunciation or clarity issues on the source clips remain unverified.</p>
+<div class="sheet" id="clarity"></div>
+<p class="quiet" id="clarityNote"></p>
+</details>
+</section>
+<details><summary>What triggers a review?</summary>
+<p>A person should check the session if a reviewer misses at least two dropouts among three or more edits, marks two false alarms among three or more original clips, changes a binary answer on a repeated dropout question, or answers “Can’t tell” on at least half of four or more unique cases. We also flag sessions with less than half the recording played on at least half of four or more tasks. Unfinished sessions show their actual denominators.</p>
+<p>These are demonstration rules. A flag invites follow-up. Ask about playback failures and accessibility issues, review the disputed clips and arrange a fresh rating when needed. Never discard someone’s work on timing alone. The tool does not record a microphone, personal details or data outside the task. A person can let audio play while ignoring it.</p>
+<p>For a production trial, use independently verified, undisclosed examples. Randomize softer errors and matched clean clips through ordinary assignments. Rotate the controls and hold out the people who wrote the answers. Keep task and answer keys on separate systems. The public examples here are intentionally inspectable.</p>
+</details>
+<details><summary>Show the exercise key after reviewing</summary><div class="sheet" id="key"></div></details>
+</main>
+<script type="application/json" id="packet"><!--DATA--></script>
+<script>
+"use strict";
+<!--MEASURES-->
+const $=id=>document.getElementById(id),packet=JSON.parse($("packet").textContent);
+const original=packet.tasks.filter(x=>!x.repeat_of),edited=original.filter(x=>x.edit_seconds);
+const width=edited.map(x=>Math.round((x.edit_seconds[1]-x.edit_seconds[0])*1000));
+$("design").textContent="We removed "+Math.min(...width)+"–"+Math.max(...width)+" ms of speech from "+edited.length+" recordings, kept "+(original.length-edited.length)+" unchanged and repeated "+(packet.tasks.length-original.length)+" clips. The answer key covers the deliberate dropout only. Every task uses the full rubric.";
+function el(type,text,css){const e=document.createElement(type);e.textContent=text;if(css)e.className=css;return e}
+function table(id,header,rows){
+ const t=document.createElement("table"),h=t.createTHead().insertRow(),body=t.createTBody();
+ for(const label of header){const c=el("th",label);c.scope="col";h.append(c)}
+ for(const values of rows){const tr=body.insertRow();for(const v of values){const td=tr.insertCell();if(v instanceof Node)td.append(v);else td.textContent=v}}
+ $(id).replaceChildren(t)
+}
+const frac=(x,n)=>n?x+"/"+n:"—",kappa=x=>x===null?"—":x.toFixed(2);
+table("key",["Task","Intended reply","Dropout interval","Repeat of"],packet.tasks.map((t,i)=>[
+  i+1,t.script,t.edit_seconds?t.edit_seconds.join("–")+" s":"Unchanged",t.repeat_of?packet.tasks.findIndex(x=>x.turn===t.repeat_of)+1:"—"]));
+for(const [k,title] of Object.entries({QA:"Dropout check",...packet.names})){
+ if(k!=="2.2")$("criterion").add(new Option(k+" · "+title,k));
+}
+let raters=[],reviews=[];
+function compare(){
+ const key=$("criterion").value;
+ const pairs=compareReviewers(raters,key);
+ if(pairs.length)table("pairs",["Pair","Same / binary","Overlap","κ"],pairs.map(x=>[x.a+" & "+x.b,frac(x.equal,x.n),x.overlap,kappa(x.kappa)]));
+ else $("pairs").replaceChildren(el("p","Add a second reviewer with shared replies to compare.","quiet"));
+ table("within",["Reviewer","Same / binary","Paired"],reviews.map(r=>{const a=r.consistency(key);return [r.name,frac(a.equal,a.n),a.overlap]}));
+}
+$("criterion").onchange=compare;
+function show(rows,demo){
+ const people=rows.length?calibrationRows(rows,packet,demo?"simulation":"calibration"):[];
+ raters=people;reviews=people.map(auditReviewer);
+ $("clear").hidden=demo;$("report").hidden=!raters.length;
+ $("notice").className=demo?"note demo":"note";
+ $("notice").textContent=demo?(people.length?"Simulation only. Agents operated the annotation interface in a muted browser. They used the visible waveform or scripted clicks. These sessions provide no human judgments and are excluded from model scores.":"No reviews loaded. Use a calibration export to see control and agreement results."):"Local calibration imports only. These replies and checks are excluded from the model evaluation.";
+ if(!people.length)return;
+ $("headline").textContent=demo?"Which simulated strategies triggered a review?":"Which sessions warrant follow-up?";
+ table("checks",["Reviewer","Dropouts found","False alarms","Unsure","Low playback","Same on repeat","Review signals"],reviews.map(r=>[
+   r.name,frac(r.hits,r.edits),frac(r.falseAlarms,r.originals),r.unsure,frac(r.lowPlay,r.n),frac(r.same.equal,r.same.n),
+   el("span",r.flags.length?r.flags.join(" · "):r.incomplete?"Partial evidence":"No flags",""+(r.flags.length?"bad":"ok"))]));
+ $("coverage").textContent="Dropout results exclude repeat copies. Low playback counts tasks with less than half of the audio played. Coverage uses played ranges, so replaying one short section cannot inflate it.";
+ const bypass=reviews.find(r=>r.hits===edited.length && !r.falseAlarms && !r.unsure && r.lowPlay===r.n && r.name==="Waveform only");
+ $("lesson").textContent=demo&&bypass?"The waveform-only agent found every dropout with zero playback. The agent that always approved was consistent on both repeats and missed every dropout. Playback, accuracy and repetition each reveal a different behavior. No check can prove attention.":"A review flag calls for checking the recording and the session. Agreement alone does not establish that the response was accurate or that the reviewer listened.";
+ table("clarity",["Reviewer","Unclear on edited","Unclear on original"],reviews.map(r=>[r.name,frac(r.clarityEdits,r.edits),frac(r.clarityOriginals,r.originals)]));
+ $("clarityNote").textContent=demo?"These ratings are scripted behavior only. They provide no evidence about listeners.":"Use this as an assisted pilot. New independent listeners and randomized versions are needed to measure comprehension.";
+ compare()
+}
+$("add").onclick=()=>$("files").click();
+$("files").onchange=async function(){
+ const files=[...this.files];this.value="";if(!files.length)return;
+ try{
+   const rows=[];for(const f of files)for(const line of (await f.text()).split(/\r?\n/))if(line.trim())rows.push(JSON.parse(line));
+   if(!rows.length)throw new Error("No completed reviews found.");
+   show(rows,false);$("status").className="ok";$("status").textContent=rows.length+" ratings loaded locally.";
+ }catch(e){
+  $("status").className="bad";$("status").textContent=(e instanceof SyntaxError || e instanceof TypeError ?"Choose calibration JSONL downloads.":e.message)+" Display unchanged."
+ }
+};
+$("clear").onclick=()=>{show(packet.demo,true);$("status").textContent=""};
+show(packet.demo,true);
+</script></body></html>

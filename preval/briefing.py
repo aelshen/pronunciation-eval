@@ -16,6 +16,66 @@ def recording(entry):
     return "data:audio/wav;base64," + base64.b64encode(path.read_bytes()).decode()
 
 
+# Examples are intentionally disclosed and reserved from the human pilot.
+CASES = {
+    "homograph-resume-job-summary-2": ("Context · resume as a noun", "The attachment is a job summary. A valid verb reading could fail contextual choice while still passing sound accuracy."),
+    "homograph-resume-continue": ("Context · resume as a verb", "The assistant is asking about continuing navigation. Compare the reading with the job summary."),
+    "name-zhang": ("Name · Zhang", "There is no recording of this person's preference. Accept plausible variants and flag gaps in the guide."),
+    "place-houston-ny": ("Place · Houston Street", "The destination is in Manhattan. Use the local street reading."),
+    "place-houston-tx": ("Place · Houston, Texas", "The destination is the city in Texas. Compare this with the New York street."),
+    "drug-hydralazine": ("Medication · hydralazine", "The notification names one medication. A pharmacy reviewer should verify the identity before any conclusion about confusion."),
+    "borrowed-bruschetta": ("Borrowed word · bruschetta", "Consider established US and source-language readings. The guide is provisional."),
+    "number-road-number-i-95": ("Road number · I-95", "Check the complete route and direction, including the final qualifier."),
+}
+
+
+def listening_cases(turns,systems):
+    groups = {(t["system"],t["item"]):t for t in turns.values() if t["reserved"] and not t["pilot"]}
+    result = []
+    for item,(title,hint) in CASES.items():
+        clips, script = [], None
+        for model in systems:
+            r = groups.get((model,item))
+            if r is None:
+                continue
+            script = r["transcript"]
+            wav = recording(dict(path=f"runs/{model}/audio/{item}.wav",sha256=r["sha256"]))
+            clips.append(dict(voice=label(model), audio=wav, word=r["word_check"]["passed"],
+                              distance=r["phones"].get("edits_per_reference_phone"),
+                              ipa=r["phones"].get("estimated_ipa")))
+        if clips:
+            result.append(dict(title=title,script=script,
+                               hint=hint,clips=clips))
+    return result
+
+
+def simulation_note(directory):
+    """Describe the separate exercise only when its measured exports and key are available."""
+    key, source = directory/"key.json",directory/"simulated.json"
+    if not key.exists() or not source.exists():
+        return ""
+    control = json.loads(key.read_text())
+    rows = json.loads(source.read_text())
+    if any(r["source"]!="simulation" or r["version"]!=control["version"] for r in rows):
+        return ""
+    edited = [r["turn"] for r in control["tasks"] if r["edit_seconds"] and not r["repeat_of"]]
+    repeats = [(r["turn"],r["repeat_of"]) for r in control["tasks"] if r["repeat_of"]]
+    def select(name):
+        return {r["turn"]:r for r in rows if r["rater"]==name}
+    yes, chart = select("Always approve"),select("Waveform only")
+    turns = {r["turn"] for r in control["tasks"]}
+    if (not edited or not repeats or set(yes)!=turns or set(chart)!=turns or
+            any(r["played_fraction"] for r in chart.values())):
+        return ""
+    same = sum(yes[a]["dropout"]==yes[b]["dropout"] for a,b in repeats)
+    misses = sum(yes[k]["dropout"]=="No" for k in edited)
+    hits = sum(chart[k]["dropout"]=="Yes" for k in edited)
+    return ('<div class="rail"><h3>Reviewer checks · Separate simulation</h3><p>'
+            f'An agent that approved every reply agreed with itself on {same}/{len(repeats)} repeats '
+            f'and missed {misses}/{len(edited)} dropouts. Another found {hits}/{len(edited)} using the '
+            'waveform with zero playback. Neither session contributes a human rating.</p></div>')
+
+
 def report(data, turns, chosen, pairs, folder):
     # Only the import keys and the script are required to join a review. Do not embed
     # a reviewer code, raw text, selected words or any local path in the HTML.
@@ -33,17 +93,25 @@ def report(data, turns, chosen, pairs, folder):
     learning = {}
     for model in data["learning"]:
         comparisons = read_lines(ROOT/"runs/reading-study"/model/"comparisons.jsonl")
-        example = next((r for r in comparisons if r["id"]=="number-study-5-8-fraction"), None)
-        if example:
-            learning[model] = {}
+        for kind in ("fraction","date"):
+            example = next((r for r in comparisons if r["id"]=="number-study-5-8-"+kind), None)
+            if example is None:
+                continue
+            group = learning.setdefault(model,{})
+            group[kind] = {}
             for arm in ("raw","trained"):
                 record = example["arms"][arm]
-                learning[model][arm] = dict(text=record["text"], passed=record["passed"],
+                group[kind][arm] = dict(text=record["text"], passed=record["passed"],
                     audio=recording(dict(path=record["audio"],sha256=record["sha"])))
     report_data = dict(version=data["version"], categories=CATEGORIES, names=NAMES, required=REQUIRED,
                        always=ALWAYS, severity=SEVERITIES, tasks=tasks, example=demo,
-                       learning_audio=learning, data=data)
+                       learning_audio=learning, cases=listening_cases(turns,data["systems"]), data=data)
     template = (ROOT/"preval/briefing.html").read_text()
+    template = template.replace("<!--AGREEMENT-->",(ROOT/"qa/agreement.js").read_text())
+    if (folder.parent/"qa/report.html").is_file():
+        template = template.replace("<!--QA-NOTE-->",simulation_note(folder.parent/"qa"))
+        template = template.replace("<!--CALIBRATION-->",'<p class="noPrint calibration"><a href="../qa/report.html" '
+            'target="_blank" rel="noopener">See the separate reviewer QA simulation ↗</a></p>')
     blob = json.dumps(report_data, ensure_ascii=False, allow_nan=False, separators=(",",":"))
     write(folder/"report.html", template.replace("<!--EVIDENCE-->", blob.replace("<",r"\u003c")))
 
@@ -101,6 +169,16 @@ def human_table(data):
                      f"{c.get('Unresolved',0)} | {c['safety_review']} |")
     lines += ["", "Each row is one reviewer’s independent judgment. Unrated and unresolved turns never count as passes. "
               "See the interactive report for criterion counts and evidence outside the word screen.", ""]
+    for pair in data["agreement"]:
+        lines += [f"### Reviewers {pair['a']} and {pair['b']}", "",
+                  "| Check | Shared | Same / binary | Both No | Cohen’s κ |",
+                  "|---|---:|---:|---:|---:|"]
+        for check, counts in pair["checks"].items():
+            equal = f"{counts['equal']}/{counts['n']}" if counts["n"] else "—"
+            kappa = f"{counts['kappa']:.2f}" if counts["kappa"] is not None else "—"
+            lines.append(f"| {check} {NAMES[check]} | {counts['overlap']} | {equal} | {counts['nn']} | {kappa} |")
+        lines += ["", "Binary agreement uses only shared Yes/No answers. A dash indicates insufficient comparable "
+                  "replies or an undefined estimate. Shared errors can produce high agreement.", ""]
     return lines
 
 

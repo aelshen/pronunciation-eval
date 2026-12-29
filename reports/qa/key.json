@@ -1,0 +1,111 @@
+{
+  "version": "calibration-58776a4ec634b1f4",
+  "seed": 401,
+  "tasks": [
+    {
+      "turn": "bd9a56eec501e46c23ed83e0",
+      "source": "borrowed-valet",
+      "sha256": "d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3",
+      "original": "d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3",
+      "script": "Use the valet stand at the front door.",
+      "repeat_of": null,
+      "edit_seconds": null
+    },
+    {
+      "turn": "7536316df39d6fe5cf2f1c65",
+      "source": "borrowed-tsunami",
+      "sha256": "386631c6f31dc3d37c6bcffbd03ee9bfefda96bcfebaf492594fce5ab0d54388",
+      "original": "386631c6f31dc3d37c6bcffbd03ee9bfefda96bcfebaf492594fce5ab0d54388",
+      "script": "A tsunami warning is in effect for the coast.",
+      "repeat_of": null,
+      "edit_seconds": null
+    },
+    {
+      "turn": "79e377ad7266893da700ae93",
+      "source": "borrowed-espresso",
+      "sha256": "038a31fd7729ddfb56208eaae7ff56f3989b2314cd1a04a302ce709aabccc4be",
+      "original": "d6a691fb210b3c6a3e9250612b33a2de24fec7ce7b217cf50e4c166e6ef8b752",
+      "script": "Find a coffee stand that serves espresso.",
+      "repeat_of": null,
+      "edit_seconds": [
+        1.392,
+        1.942
+      ]
+    },
+    {
+      "turn": "a40ce80561b3c5520eaa0ae3",
+      "source": "number-unit-psi",
+      "sha256": "feb65c4f47cb4eafc80a423bb2e33498cb55b001a74184ba9401399e3a529f7e",
+      "original": "7b5b9c78c0915544ae2116370372dc6c6c542f543cf138e24f0ec20e2cb8f0dc",
+      "script": "Front tire pressure is thirty two psi.",
+      "repeat_of": null,
+      "edit_seconds": [
+        1.385,
+        1.984
+      ]
+    },
+    {
+      "turn": "03fdb8d1864fa9d07c7bc275",
+      "source": "number-exit-number-12b",
+      "sha256": "829f1a5700af2b73db3a715f66c679306674708940f2695c6eb5826debff50b3",
+      "original": "829f1a5700af2b73db3a715f66c679306674708940f2695c6eb5826debff50b3",
+      "script": "Take exit 12B toward the airport.",
+      "repeat_of": null,
+      "edit_seconds": null
+    },
+    {
+      "turn": "7056918551b58c18b2d9d044",
+      "source": "place-houston-tx",
+      "sha256": "b73ec348995c793ff9a97df5359a351b79cd1e032eac01eda9906698d188983f",
+      "original": "70cb8fdc38ae60897d10edd89132f5eddff56afb6adda07d566bfbf8042585a9",
+      "script": "Navigate to downtown Houston, Texas.",
+      "repeat_of": null,
+      "edit_seconds": [
+        0.855,
+        1.605
+      ]
+    },
+    {
+      "turn": "f3ab437cff57be97c11d1071",
+      "source": "number-initialism-gps",
+      "sha256": "c13804d764231ed4c82f5c9ea0347ef9b5dd17c787d88200c9d99b8c11871e05",
+      "original": "c13804d764231ed4c82f5c9ea0347ef9b5dd17c787d88200c9d99b8c11871e05",
+      "script": "The GPS signal is weak here.",
+      "repeat_of": null,
+      "edit_seconds": null
+    },
+    {
+      "turn": "fed4f07c0d46217de3c5a625",
+      "source": "number-number-with-letter-5g",
+      "sha256": "f1a52c540fd6c0ca3ab8f7a26b41be056a59b5fc28f1f995cdf6c93f02b1d757",
+      "original": "d7389bc4d3a4abe08623ef555ac4a1934f18d6eab363f69ab4ff1651290faa89",
+      "script": "Your phone has 5G service here.",
+      "repeat_of": null,
+      "edit_seconds": [
+        0.639,
+        1.289
+      ]
+    },
+    {
+      "turn": "522cb07d1d608fd18f39be1f",
+      "source": "borrowed-espresso",
+      "sha256": "038a31fd7729ddfb56208eaae7ff56f3989b2314cd1a04a302ce709aabccc4be",
+      "original": "d6a691fb210b3c6a3e9250612b33a2de24fec7ce7b217cf50e4c166e6ef8b752",
+      "script": "Find a coffee stand that serves espresso.",
+      "repeat_of": "79e377ad7266893da700ae93",
+      "edit_seconds": [
+        1.392,
+        1.942
+      ]
+    },
+    {
+      "turn": "e2255d74c4272b95334c2821",
+      "source": "borrowed-valet",
+      "sha256": "d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3",
+      "original": "d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3",
+      "script": "Use the valet stand at the front door.",
+      "repeat_of": "bd9a56eec501e46c23ed83e0",
+      "edit_seconds": null
+    }
+  ]
+}

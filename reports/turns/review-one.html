@@ -782,7 +782,7 @@ main{margin-top:0}#wave{scroll-margin-top:145px}
 const $=id=&gt;document.getElementById(id),payload=JSON.parse($(&quot;payload&quot;).textContent);
 const guide=JSON.parse(parent.document.getElementById(&quot;book&quot;).textContent).checks;
 const questions=Object.fromEntries(Object.entries(guide).map(([id,v])=&gt;[id,v.question]));
-const tasks=payload.tasks||[payload],batch=Boolean(payload.tasks);
+const tasks=payload.tasks||[payload],batch=Boolean(payload.tasks),drill=payload.calibration;
 const audio=new Audio(),wave=$(&quot;wave&quot;),parts=[&quot;Pronunciation accuracy&quot;,&quot;Intelligibility&quot;,&quot;Clarity of meaning&quot;];
 let d,ref,len,minSpan,transcript,words,answers,marks,notes,extras,spans;
 let current=-1,waiting=null,part=0,range=null,drag=null,stopAt=null,frame=0,sequence=0;
@@ -795,9 +795,18 @@ function fullText(t){return t.ref.prefix+t.ref.target+t.ref.suffix}
 function tokens(text){
  return Array.from(text.matchAll(/\S+/gu),(m,i)=&gt;({index:i,text:m[0],start:m.index,end:m.index+m[0].length}));
 }
-function done(s){return Object.keys(questions).every(k=&gt;s.answers[k])}
+function done(s){return Object.keys(questions).every(k=&gt;s.answers[k])&amp;&amp;(!drill||Boolean(s.extras.dropout))}
+function recordPlayback(){
+ if(!drill||current&lt;0||!Number.isFinite(len)||len&lt;=0)return;
+ // Use the union of played ranges, not time spent with an idle tab open.
+ let seconds=0;
+ for(let i=0;i&lt;audio.played.length;i++)seconds+=audio.played.end(i)-audio.played.start(i);
+ const s=drafts[current];
+ s.played=Math.max(s.played||0,Math.min(1,seconds/len));
+}
 function remember(){
  if(!batch||current&lt;0)return;
+ recordPlayback();
  Object.assign(drafts[current],{part,sequence,selected:range?.id});
  // A draft belongs to this tab. Only the reviewer can download it.
  try{
@@ -1148,6 +1157,18 @@ function render(){
   else if(answers[key]===&quot;Can’t tell&quot;||answers[key]===&quot;Does not apply&quot;&amp;&amp;[&quot;1.2&quot;,&quot;2.1&quot;,&quot;3.1&quot;,&quot;3.2&quot;].includes(key))group.append(otherNote(key,answers[key]));
   box.append(group)
  }
+ if(drill&amp;&amp;part===1){
+  const row=make(&quot;div&quot;,&quot;&quot;,&quot;question&quot;),title=make(&quot;div&quot;,&quot;Did the recording cut out while the assistant was speaking?&quot;,&quot;prompt&quot;);
+  title.prepend(make(&quot;b&quot;,&quot;QA&quot;));
+  const choices=make(&quot;div&quot;,&quot;&quot;,&quot;row options&quot;);choices.id=&quot;dropout&quot;;choices.setAttribute(&quot;role&quot;,&quot;group&quot;);
+  choices.setAttribute(&quot;aria-label&quot;,&quot;Did the recording cut out?&quot;);
+  for(const choice of [&quot;Yes&quot;,&quot;No&quot;,&quot;Can’t tell&quot;]){
+   const pick=btn(choice,()=&gt;{extras.dropout=choice;$(&quot;status&quot;).textContent=&quot;&quot;;selection()},extras.dropout===choice?&quot;selected&quot;:&quot;&quot;);
+   pick.setAttribute(&quot;aria-pressed&quot;,extras.dropout===choice);choices.append(pick)
+  }
+  row.append(title,choices,make(&quot;small&quot;,&quot;Choose Yes if a stretch of speech disappears. Ignore ordinary pauses and quiet before or after the reply.&quot;,&quot;audioNote&quot;));
+  box.append(row);
+ }
  generalNotes();
  const prev=btn(&quot;← Back&quot;,()=&gt;part?go(part-1):loadReply(current-1,2));
  prev.disabled=part===0&amp;&amp;current===0;$(&quot;back&quot;).replaceChildren(prev);
@@ -1157,6 +1178,7 @@ function render(){
 }
 function advance(){
  const missing=Object.keys(questions).filter(k=&gt;!answers[k]);
+ if(drill&amp;&amp;!extras.dropout&amp;&amp;!missing.length){go(1);$(&quot;status&quot;).textContent=&quot;Please answer the QA question in part 2.&quot;;return}
  if(missing.length){go(+missing[0][0]-1);$(&quot;status&quot;).textContent=&quot;Please answer &quot;+missing.join(&quot;, &quot;)+&quot; to complete this reply.&quot;;return}
  if(current+1&lt;tasks.length){loadReply(current+1);return}
  const first=drafts.findIndex(s=&gt;!done(s));
@@ -1180,9 +1202,12 @@ function reviewRecord(state,i){
   spans:spans.map(r=&gt;({id:r.id,start_seconds:r[0],end_seconds:r[1]})),ratings,
   other:extras.other||&quot;&quot;,guide_issue:extras.guide_issue||&quot;&quot;,safety_concern:extras.safety_concern||&quot;&quot;};
  if(batch)Object.assign(output,{version:d.version,source:&quot;human&quot;,rater:$(&quot;who&quot;).value.trim()});
+ if(drill)Object.assign(output,{source:drill,dropout:extras.dropout,
+  played_fraction:Math.round((state.played||0)*1000)/1000});
  return output;
 }
 function save(){
+ recordPlayback();
  if(batch&amp;&amp;!$(&quot;who&quot;).value.trim()){
   $(&quot;status&quot;).textContent=&quot;Enter your reviewer code to identify your download.&quot;;window.scrollTo(0,0);
   $(&quot;who&quot;).focus();return;
@@ -1190,12 +1215,19 @@ function save(){
  const rows=drafts.flatMap((s,i)=&gt;done(s)?[reviewRecord(s,i)]:[]);
  if(!rows.length)return;
  const link=document.createElement(&quot;a&quot;),code=$(&quot;who&quot;).value.trim().replace(/[^a-z0-9_-]+/ig,&quot;-&quot;);
- link.download=batch?&quot;turns-&quot;+code+&quot;.jsonl&quot;:&quot;single-reply-review.json&quot;;
+ link.download=batch?(drill?&quot;calibration-&quot;:&quot;turns-&quot;)+code+&quot;.jsonl&quot;:&quot;single-reply-review.json&quot;;
  const text=batch?rows.map(r=&gt;JSON.stringify(r)).join(&quot;\n&quot;)+&quot;\n&quot;:JSON.stringify(rows[0],null,2);
  link.href=URL.createObjectURL(new Blob([text],{type:batch?&quot;application/x-ndjson&quot;:&quot;application/json&quot;}));
  document.body.append(link);link.click();link.remove();setTimeout(()=&gt;URL.revokeObjectURL(link.href),10000);
  $(&quot;status&quot;).textContent=batch?rows.length+&quot; completed &quot;+(rows.length===1?&quot;reply&quot;:&quot;replies&quot;)+&quot; downloaded. &quot;:&quot;You can revisit any part and download your changes.&quot;;
- if(batch){
+ if(drill){
+  $(&quot;status&quot;).append(&quot;Keep this calibration download separate from model reviews. &quot;);
+  if(drill===&quot;calibration&quot;){
+   const results=make(&quot;a&quot;,&quot;Open calibration report&quot;);
+   results.href=&quot;report.html&quot;;results.target=&quot;_blank&quot;;results.rel=&quot;noopener&quot;;results.style.color=&quot;#006c60&quot;;
+   $(&quot;status&quot;).append(results);
+  }
+ }else if(batch){
   const link=make(&quot;a&quot;,&quot;Open the report&quot;);
   link.href=&quot;report.html#reviews&quot;;link.target=&quot;_blank&quot;;link.rel=&quot;noopener&quot;;link.style.color=&quot;#006c60&quot;;
   $(&quot;status&quot;).append(link,&quot; and choose Add reviews to include your download. You can keep editing here.&quot;);
@@ -1203,6 +1235,11 @@ function save(){
  window.scrollTo(0,0);
 }
 if(batch){
+ if(drill){
+  const banner=document.querySelector(&quot;.reviewScope&quot;);
+  banner.replaceChildren(make(&quot;strong&quot;,drill===&quot;simulation&quot;?&quot;Simulated reviewer exercise. &quot;:&quot;Reviewer calibration. &quot;),
+   &quot;Rate the full reply. Part 2 includes a dropout check. Some clips are edited or repeated. The download includes the fraction played for each recording. It stays separate from model results.&quot;);
+ }
  $(&quot;batch&quot;).hidden=false;
  tasks.forEach((t,i)=&gt;{
   $(&quot;reply&quot;).add(new Option(&quot;Reply &quot;+(i+1),String(i)));

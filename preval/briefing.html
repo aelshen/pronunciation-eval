@@ -49,8 +49,15 @@ tr.emphasis td:first-child{padding-left:8px}tr.emphasis td:last-child{padding-ri
 .player p{font-size:15px}.player .big{font-size:27px}
 ul,ol{padding-left:20px;margin:12px 0}li{margin:9px 0}li::marker{color:var(--sea);font-weight:bold}
 #notice{font-weight:600;color:var(--sea)}#notice.error{color:var(--rust)}
+.calibration{margin-top:16px}.agreementGroup{margin:24px 0 10px;border-top:1px solid var(--line);padding-top:22px}
 #reviewers{margin:10px 0 0}#reviewers article+article{margin-top:24px;border-top:1px solid var(--line)}
 #reviewers .row{margin-top:18px;gap:15px}#reviewers h3{margin-top:15px}
+.listen{margin-top:20px;border-block:1px solid var(--line);padding:15px 0}
+.listen summary,.player summary{cursor:pointer;font-weight:610;color:var(--sea)}
+.listen .row,#readerOptions{flex-wrap:wrap;justify-content:flex-start;margin:14px 0}
+select{max-width:100%;padding:7px 9px;border:1px solid #aabfba;background:white;font:inherit;font-size:15px;color:var(--ink);border-radius:6px}
+.listen .quote{font-size:23px}.listen .player summary{font-size:14px;margin-top:5px}
+.listen .ipa{font:15px/1.5 "Helvetica Neue",sans-serif;overflow-wrap:anywhere}
 #study audio{height:36px}#study .player{padding:12px}
 footer{border-top:1px solid var(--line);padding-block:16px 27px;margin-top:10px}
 footer a{white-space:nowrap}.printOnly{display:none}
@@ -69,6 +76,7 @@ footer a{white-space:nowrap}.printOnly{display:none}
  .rail{padding-top:15px;margin-top:17px}.muted,figcaption{font-size:10pt}.note{font-size:11pt}
  .player{padding:13px}.ledger{margin-top:13px}.player p{font-size:10pt}
  .timing{margin:12px 0}.meter{width:56px;display:inline-block!important}
+ .agreementGroup{break-before:page;padding:0;border:none}.agreementGroup+.agreementGroup{break-before:auto;break-inside:avoid}
  #study th,#study td{padding-block:5px}#study ol{margin-bottom:10px}
  #study .note{margin-top:10px}#study .player{padding-block:8px}
  #study .timing{margin-bottom:0}#study .grid{margin-top:15px}
@@ -102,6 +110,12 @@ footer a{white-space:nowrap}.printOnly{display:none}
 <div class="rail"><h3>What the comparison leaves open</h3>
 <p>We tested machine-generated replies in quiet, with one voice per system. We had no driver audio. The results cannot identify a misheard request, establish a name preference or predict error rates on the road.</p></div>
 </aside></div>
+<details class="listen noPrint" id="compareAudio" hidden>
+<summary>Play whole replies from all six categories</summary>
+<div class="row"><label for="example">Example</label><select id="example"></select></div>
+<div id="exampleAudio"></div>
+<p class="muted">These examples were selected for discussion and excluded from the review queue. A word flag concerns one expression. Edits per sound measure the full reply.</p>
+</details>
 <div class="note" id="firstDecision"><strong>First decision.</strong> Have a pharmacy reviewer check possible drug substitutions and local speakers check route names. A mismatch with a draft guide alone cannot establish that a driver would take the wrong action.</div>
 </section>
 <section id="reviews" hidden>
@@ -116,13 +130,15 @@ footer a{white-space:nowrap}.printOnly{display:none}
 <div id="emptyReviews" class="grid">
 <div><h2 id="noVotes"></h2>
 <p id="sample"></p>
-<div id="rules"></div></div>
+<div id="rules"></div><!--QA-NOTE--></div>
 <aside><h2>How to read a rating</h2>
 <p>Each reviewer gives one verdict per reply. A failure on any required question fails the reply. Missing evidence leaves the reply unresolved unless a clear failure is already present.</p>
 <p>Effort is a separate diagnostic. A problem can be intelligible and still matter if it changes whom to call or which road to take.</p>
 <h3 class="rail">Next validation</h3><p>Have independent reviewers rate overlapping replies. Compare agreement on failures as well as passes. Follow up on any credible risk individually.</p></aside>
 </div>
+<div id="agreement"></div>
 <p class="note" id="reviewScope">A word can pass while another part of the message fails. The automatic readings and human ratings are reported separately. Neither can override the other.</p>
+<!--CALIBRATION-->
 </section>
 <section id="pauses" hidden>
 <p class="kicker">03 &nbsp; / &nbsp; Timing &nbsp; · &nbsp; Full recordings</p>
@@ -159,6 +175,7 @@ footer a{white-space:nowrap}.printOnly{display:none}
 <script id="evidence" type="application/json"><!--EVIDENCE--></script>
 <script>
 "use strict";
+<!--AGREEMENT-->
 const $=id=>document.getElementById(id), packet=JSON.parse($("evidence").textContent), d=packet.data, systems=d.diagnostics.systems;
 const all=Object.keys(systems), name=s=>systems[s].name;
 function el(tag,value,cls){
@@ -187,6 +204,27 @@ function player(title,detail,src){
  a.onplay=()=>document.querySelectorAll("audio").forEach(b=>{if(a!==b)b.pause()});
  fig.append(el("h3",title),el("p",detail),a);return fig
 }
+function pauseAll(){document.querySelectorAll("audio").forEach(a=>a.pause())}
+if(packet.cases.length){
+ $("compareAudio").hidden=false;
+ packet.cases.forEach((r,i)=>$("example").add(new Option(r.title,i)));
+ function renderExample(){
+  pauseAll();
+  const item=packet.cases[Number($("example").value)], box=el("div",undefined,"timing");
+  for(const clip of item.clips){
+   const p=player(clip.voice,"Word check · "+(clip.word?"Pass":"Flag")+"    /    Edits per sound · "+rate(clip.distance),clip.audio);
+   if(clip.ipa){
+    const phones=el("details");phones.append(el("summary","Estimated sounds across the reply"),el("p",clip.ipa,"ipa"));
+    p.append(phones)
+   }
+   box.append(p)
+  }
+  $("exampleAudio").replaceChildren(el("p","“"+item.script+"”","quote"),el("p",item.hint),box);
+ }
+ $("example").onchange=renderExample;
+ $("compareAudio").ontoggle=()=>{if(!$("compareAudio").open)pauseAll()};
+ renderExample();
+}
 const voices=all.map(name), first=systems[all[0]], pair=d.diagnostics.pairs[0];
 $("scope").textContent=voices.join(" and ")+" produced "+first.total+" scripted replies each. Use the results to choose what to verify with listeners and which examples to collect next.";
 const by=Object.entries(packet.categories).map(([k,v])=>[v,...all.map((s,i)=>flag(systems[s].categories[k],i))]);
@@ -208,7 +246,21 @@ table($("rules"),["Review area","Evidence"],[
  ["Pronunciation","Reading in context, sounds, stress"],
  ["Intelligibility","Clarity and reported effort"],
  ["Clarity of meaning","Coherence, ambiguity, actionability"]]);
-function showReviews(reviews){
+function showAgreement(pairs){
+ const region=$("agreement");region.replaceChildren();
+ for(const pair of pairs){
+  const group=el("div",undefined,"agreementGroup"),numbers=el("div",undefined,"data");
+  group.append(el("h2","Agreement · Reviewers "+pair.a+" and "+pair.b));
+  table(numbers,["Rubric check","Shared","Same / binary","Both No","One No","Both Yes","Cohen’s κ"],packet.required.map(k=>{
+   const x=pair.checks[k];
+   return [k+" · "+packet.names[k],x.overlap,ratio(x.equal,x.n),x.nn,x.yn+x.ny,x.yy,x.kappa===null?"—":x.kappa.toFixed(2)]
+  }));
+  group.append(numbers,el("p","Shared counts all replies seen by both reviewers. Binary agreement uses only Yes/No pairs. Cohen’s kappa adjusts for chance. A dash indicates too little data or an undefined estimate. High agreement can coexist with shared mistakes.","muted"));
+  region.append(group);
+ }
+}
+function showReviews(reviews,shared=d.agreement){
+ showAgreement(shared);
  $("emptyReviews").hidden=reviews.length>0;
  const root=$("reviewers");root.replaceChildren();
  for(const [ix,r] of reviews.entries()){
@@ -269,17 +321,25 @@ function summarizeReviews(raw){
  const add=(obj,k)=>obj[k]=(obj[k]||0)+1;
  for(const row of raw){
   const e=reviewRow(row);
-  if(!reports.has(e.reviewer))reports.set(e.reviewer,{seen:new Set(),counts:{outside_screen:0,safety_review:0,guide_issue:0,other:0},reviewed:0,graded:0,answers:{},effort:{},highest_impact:{}});
+  if(!reports.has(e.reviewer))reports.set(e.reviewer,{name:reports.size+1,records:new Map(),counts:{outside_screen:0,safety_review:0,guide_issue:0,other:0},reviewed:0,graded:0,answers:{},effort:{},highest_impact:{}});
   const r=reports.get(e.reviewer);
-  requireValue(!r.seen.has(e.turn),"Duplicate reply from the same reviewer. Choose only their latest export.");
-  r.seen.add(e.turn);r.reviewed++;add(r.counts,e.decision);
+  requireValue(!r.records.has(e.turn),"Duplicate reply from the same reviewer. Choose only their latest export.");
+  r.records.set(e.turn,e);r.reviewed++;add(r.counts,e.decision);
   if(e.decision!=="Unresolved")r.graded++;
   for(const k of packet.required){r.answers[k]??={};add(r.answers[k],e.answers[k])}
   add(r.effort,e.answers["2.2"]);if(e.decision==="Fail")add(r.highest_impact,e.impact);
   r.counts.safety_review+=Number(e.safety);r.counts.guide_issue+=Number(e.guide);
   r.counts.other+=Number(e.more);r.counts.outside_screen+=Number(e.outside)
  }
- return Array.from(reports.values(),({seen,...info},i)=>({reviewer:i+1,...info}))
+ const people=[...reports.values()],pairs=new Map();
+ for(const code of packet.required){
+  for(const {a,b,...values} of compareReviewers(people,code)){
+   const id=a+"-"+b;
+   if(!pairs.has(id))pairs.set(id,{a,b,checks:{}});
+   pairs.get(id).checks[code]=values;
+  }
+ }
+ return {reviews:people.map(({records,name,...info})=>({reviewer:name,...info})),shared:[...pairs.values()]};
 }
 $("add").onclick=()=>$("files").click();
 $("files").onchange=async function(){
@@ -292,7 +352,7 @@ $("files").onchange=async function(){
   }
   requireValue(rows.length,"No complete replies found.");
   const results=summarizeReviews(rows);
-  showReviews(results);$("clear").hidden=false;$("notice").className="";
+  showReviews(results.reviews,results.shared);$("clear").hidden=false;$("notice").className="";
   $("notice").textContent=rows.length+" completed "+(rows.length===1?"review":"reviews")+" loaded locally.";
  }catch(error){
   $("notice").className="error";
@@ -340,11 +400,21 @@ if(models.length){
  const t=el("div",undefined,"data");
  table(t,["Voice","Text reader","Pairs passed","Word checks passed","Mean edits per sound"],rows);
  $("learnTable").append(t,el("p","Counts use held-out values and sentence frames. Mean distance covers the complete reply on scripts comparable across all four conditions within each voice. Lower is closer to the reference.","muted"));
- const model=models.find(m=>packet.learning_audio[m]);
- if(model){
-  const r=packet.learning_audio[model], box=el("div",undefined,"timing");
-  box.append(player(name(model)+" · Original",r.raw.text,r.raw.audio),player(name(model)+" · Trained reader",r.trained.text,r.trained.audio));
-  $("learnAudio").append(box);
+ const available=models.filter(m=>packet.learning_audio[m]);
+ if(available.length){
+  const selector=el("select"), form=el("div",undefined,"row noPrint"), box=el("div",undefined,"timing");
+  form.id="readerOptions";selector.id="readerExample";
+  for(const m of available)for(const kind of Object.keys(packet.learning_audio[m])){
+   selector.add(new Option(name(m)+" · 5/8 as a "+kind,m+"|"+kind))
+  }
+  function listenPair(){
+   pauseAll();
+   const [m,k]=selector.value.split("|"),r=packet.learning_audio[m][k];
+   box.replaceChildren(player(name(m)+" · Original",r.raw.text,r.raw.audio),player(name(m)+" · Trained reader",r.trained.text,r.trained.audio));
+  }
+  selector.onchange=listenPair;
+  const title=el("label","Listen to");title.htmlFor="readerExample";form.append(title,selector);
+  $("learnAudio").append(form,box);listenPair();
  }
  $("learningLimit").textContent="Only the text reader was trained. "+models.map(m=>{let b=d.learning[m].bank;return name(m)+" changed "+b.changed+"/"+b.n+" original scripts ("+b.gains+" gains, "+b.losses+" losses)."}).join(" ")+" The paired test covers a narrow skill. Listener benefit remains unmeasured.";
 }else{

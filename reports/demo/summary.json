@@ -102,6 +102,7 @@
   },
   "abbreviations": 18,
   "reviewers": [],
+  "agreement": [],
   "diagnostics": {
     "systems": {
       "kokoro": {

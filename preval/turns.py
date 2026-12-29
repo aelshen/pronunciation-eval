@@ -378,6 +378,7 @@ def build(system=None, reviews=None, out=None):
                 gap_controls=gap_controls() if "kokoro" in systems else None,
                 abbreviations=sum(is_abbreviation(it) for it in lib.items.values()))
     data["reviewers"] = evidence.review_summary(turns)
+    data["agreement"] = evidence.inter_rater(turns)
     data["diagnostics"] = evidence.compare_systems(lib, systems, turns)
     data["controls"] = evidence.controls(lib) if "kokoro" in systems else {}
     data["learning"] = evidence.studies(data["inputs"])

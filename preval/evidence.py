@@ -5,7 +5,7 @@ import json
 from statistics import median
 
 from . import ROOT
-from .io import digest, read_lines
+from .io import digest, fingerprint, read_lines
 from .library import CATEGORIES, label
 from .stats import paired
 
@@ -57,6 +57,29 @@ def review_summary(turns):
                             counts=dict(counts), answers=dict(questions), effort=dict(effort),
                             highest_impact=dict(severity)))
     return reports
+
+
+def agreement_counts(pairs):
+    """Same binary decision on a common task. Include unknowns only in overlap."""
+    counts = Counter(pairs)
+    yy, yn, ny, nn = (counts[a,b] for a in ("Yes","No") for b in ("Yes","No"))
+    n = yy+yn+ny+nn
+    expected = (yy+yn)*(yy+ny) + (ny+nn)*(yn+nn)
+    kappa = (n*(yy+nn)-expected)/(n*n-expected) if n>=2 and expected<n*n else None
+    return dict(n=n,equal=yy+nn,overlap=sum(counts.values()),yy=yy,yn=yn,ny=ny,nn=nn,kappa=kappa)
+
+
+def inter_rater(turns):
+    people = defaultdict(dict)
+    for uid,turn in turns.items():
+        for row in turn["annotations"]:
+            people[row["rater"].strip().casefold()][uid] = {r["id"]:r["answer"] for r in row["ratings"]}
+    results = []
+    for (i,a),(j,b) in combinations(enumerate(people.values(),1),2):
+        shared = a.keys() & b.keys()
+        results.append(dict(a=i,b=j,checks={k:agreement_counts((a[u][k],b[u][k]) for u in shared)
+                                            for k in REQUIRED}))
+    return results
 
 
 def compare_systems(lib, systems, turns):
@@ -122,11 +145,14 @@ def controls(lib):
 
 def studies(inputs):
     results = {}
+    src = ROOT/"data/reading_study"
+    sources = [*sorted(src.glob("*.tsv")),src/"DESIGN.md",ROOT/"preval/experiment.py",ROOT/"preval/study.py"]
+    current = fingerprint({p.name:digest(p) for p in sources})
     for system, sha in inputs.items():
         path = ROOT / "reports/learning" / (system+".json")
         if not path.is_file():
             continue
         info = json.loads(path.read_text())
-        if info.get("baseline") == sha and info.get("system") == system:
+        if info.get("baseline") == sha and info.get("system") == system and info.get("specification")==current:
             results[system] = dict(sizes=info["sizes"], challenge=info["challenge"], bank=info["bank"])
     return results
