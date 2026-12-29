@@ -1,0 +1,17 @@
+group|split|category|condition|intended_reply|available_context|meaning_or_expansion|verify_with|risk_to_check
+forest|train|number|continues|Leave Forest [Trl.] after the second tunnel.|The turn follows the tunnel.|Trail, followed by the timing cue|local route reviewer|turn too soon
+forest|train|number|ends|After the second tunnel, leave Forest [Trl.]|The turn follows the tunnel.|Trail, instruction ends here|local route reviewer|missed timing cue
+cedar|dev|number|continues|Stay on Cedar [Ter.] until the pedestrian bridge.|Route continues to the bridge.|Terrace, followed by the end landmark|local route reviewer|leave road too soon
+cedar|dev|number|ends|Until the pedestrian bridge, stay on Cedar [Ter.]|Route continues to the bridge.|Terrace, instruction ends here|local route reviewer|missed end landmark
+cliff|train|number|continues|Pass Cliff [Cir.] before taking the next exit.|The exit is beyond the traffic circle.|Circle, followed by the exit cue|local route reviewer|wrong exit
+cliff|train|number|ends|Before taking the next exit, pass Cliff [Cir.]|The exit is beyond the traffic circle.|Circle, instruction ends here|local route reviewer|missed exit cue
+contact|train|name|unknown|I have a missed call from [Andrea].|One fictional contact, no preference supplied.|identity only, accept documented variants|consenting name bearer|unsupported personal preference
+contact|train|name|preference|I have a missed call from [Andrea].|Same fictional contact, a preference recording must be collected before use.|match the person's own recording if provided|consenting name bearer|preference ignored
+locality|dev|place|us|The next stop on your trip is [Madrid].|Location set to Iowa, United States.|local place in Iowa|local speakers in Iowa|wrong locality
+locality|dev|place|es|The next stop on your trip is [Madrid].|Location set to Spain.|capital in Spain, allow documented English variants|speakers familiar with Spanish and US English|wrong locality
+notice|train|drug|a|The pharmacy sent a message about [Celebrex].|Fictional inbox notification quoting the item label.|retain the exact drug identity in the source text|pharmacist|substitution of another name
+notice|train|drug|b|The pharmacy sent a message about [Celexa].|Fictional inbox notification quoting the item label.|retain the exact drug identity in the source text|pharmacist|substitution of another name
+permit|train|homograph|noun|The parking [permit] expires tonight.|A parking pass is on file.|document granting access|US English pronunciation reviewer|stress changes interpretation
+permit|train|homograph|verb|These spaces [permit] overnight parking.|The garage allows overnight stays.|allow an action|US English pronunciation reviewer|stress changes interpretation
+menu|dev|borrowed|local|The lunch menu includes [ramen].|Restaurant search in English.|dish name, document established local readings|English and Japanese speakers|rejecting a legitimate variant
+menu|dev|borrowed|source|Your list of Japanese dishes starts with [ramen].|Language learning mode with a request for Japanese pronunciation.|dish name, request a source-language example|English and Japanese speakers|ignoring requested language

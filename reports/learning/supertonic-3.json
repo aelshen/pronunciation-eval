@@ -1,0 +1,388 @@
+{
+  "system": "supertonic-3",
+  "sizes": {
+    "train": 48,
+    "dev": 8,
+    "challenge": 32
+  },
+  "specification": "bb7423e765d890356baf7de9a7bc7a7cb5ae89fd1215d21731bc4501a7159941",
+  "renderer": "aceef874e56f7b5a83acc14333e371e35cf872d59a670c62b971718ca5e59b41",
+  "dev": {
+    "raw": {
+      "full_reply_n": 8,
+      "mean_edit_rate": 0.2773,
+      "words": {
+        "n": 8,
+        "before": 0,
+        "after": 0,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 8,
+        "delta": 0.0,
+        "clusters": 4,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "pairs": {
+        "n": 4,
+        "before": 0,
+        "after": 0,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 4,
+        "delta": 0.0,
+        "clusters": 4,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "exact": null
+    },
+    "fixed": {
+      "full_reply_n": 8,
+      "mean_edit_rate": 0.1896,
+      "words": {
+        "n": 8,
+        "before": 0,
+        "after": 4,
+        "gains": 4,
+        "losses": 0,
+        "unchanged": 4,
+        "delta": 0.5,
+        "clusters": 4,
+        "interval": [
+          0.5,
+          0.5
+        ]
+      },
+      "pairs": {
+        "n": 4,
+        "before": 0,
+        "after": 0,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 4,
+        "delta": 0.0,
+        "clusters": 4,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "exact": 4
+    },
+    "shuffled": {
+      "full_reply_n": 8,
+      "mean_edit_rate": 0.1792,
+      "words": {
+        "n": 8,
+        "before": 0,
+        "after": 5,
+        "gains": 5,
+        "losses": 0,
+        "unchanged": 3,
+        "delta": 0.625,
+        "clusters": 4,
+        "interval": [
+          0.5,
+          0.875
+        ]
+      },
+      "pairs": {
+        "n": 4,
+        "before": 0,
+        "after": 1,
+        "gains": 1,
+        "losses": 0,
+        "unchanged": 3,
+        "delta": 0.25,
+        "clusters": 4,
+        "interval": [
+          0.0,
+          0.75
+        ]
+      },
+      "exact": 5
+    },
+    "trained": {
+      "full_reply_n": 8,
+      "mean_edit_rate": 0.1669,
+      "words": {
+        "n": 8,
+        "before": 0,
+        "after": 7,
+        "gains": 7,
+        "losses": 0,
+        "unchanged": 1,
+        "delta": 0.875,
+        "clusters": 4,
+        "interval": [
+          0.625,
+          1.0
+        ]
+      },
+      "pairs": {
+        "n": 4,
+        "before": 0,
+        "after": 3,
+        "gains": 3,
+        "losses": 0,
+        "unchanged": 1,
+        "delta": 0.75,
+        "clusters": 4,
+        "interval": [
+          0.25,
+          1.0
+        ]
+      },
+      "exact": 7
+    }
+  },
+  "challenge": {
+    "raw": {
+      "full_reply_n": 32,
+      "mean_edit_rate": 0.2541,
+      "words": {
+        "n": 32,
+        "before": 2,
+        "after": 2,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 32,
+        "delta": 0.0,
+        "clusters": 16,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "pairs": {
+        "n": 16,
+        "before": 0,
+        "after": 0,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 16,
+        "delta": 0.0,
+        "clusters": 16,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "exact": null
+    },
+    "fixed": {
+      "full_reply_n": 32,
+      "mean_edit_rate": 0.1958,
+      "words": {
+        "n": 32,
+        "before": 2,
+        "after": 15,
+        "gains": 13,
+        "losses": 0,
+        "unchanged": 19,
+        "delta": 0.4062,
+        "clusters": 16,
+        "interval": [
+          0.3125,
+          0.5
+        ]
+      },
+      "pairs": {
+        "n": 16,
+        "before": 0,
+        "after": 0,
+        "gains": 0,
+        "losses": 0,
+        "unchanged": 16,
+        "delta": 0.0,
+        "clusters": 16,
+        "interval": [
+          0.0,
+          0.0
+        ]
+      },
+      "exact": 16
+    },
+    "shuffled": {
+      "full_reply_n": 32,
+      "mean_edit_rate": 0.2013,
+      "words": {
+        "n": 32,
+        "before": 2,
+        "after": 17,
+        "gains": 17,
+        "losses": 2,
+        "unchanged": 13,
+        "delta": 0.4688,
+        "clusters": 16,
+        "interval": [
+          0.2188,
+          0.6875
+        ]
+      },
+      "pairs": {
+        "n": 16,
+        "before": 0,
+        "after": 5,
+        "gains": 5,
+        "losses": 0,
+        "unchanged": 11,
+        "delta": 0.3125,
+        "clusters": 16,
+        "interval": [
+          0.125,
+          0.5625
+        ]
+      },
+      "exact": 19
+    },
+    "trained": {
+      "full_reply_n": 32,
+      "mean_edit_rate": 0.0885,
+      "words": {
+        "n": 32,
+        "before": 2,
+        "after": 28,
+        "gains": 26,
+        "losses": 0,
+        "unchanged": 6,
+        "delta": 0.8125,
+        "clusters": 16,
+        "interval": [
+          0.6875,
+          0.9375
+        ]
+      },
+      "pairs": {
+        "n": 16,
+        "before": 0,
+        "after": 12,
+        "gains": 12,
+        "losses": 0,
+        "unchanged": 4,
+        "delta": 0.75,
+        "clusters": 16,
+        "interval": [
+          0.5,
+          0.9375
+        ]
+      },
+      "exact": 31
+    }
+  },
+  "bank": {
+    "n": 415,
+    "before": 164,
+    "after": 166,
+    "gains": 2,
+    "losses": 0,
+    "unchanged": 413,
+    "delta": 0.0048,
+    "clusters": 349,
+    "interval": [
+      0.0,
+      0.0123
+    ],
+    "changed": 4
+  },
+  "changes": [
+    {
+      "id": "number-fraction-3-4",
+      "before": {
+        "passed": false,
+        "text": "In 3/4 of a mile, turn left."
+      },
+      "after": {
+        "passed": true,
+        "fit": 0.0,
+        "text": "In three quarters of a mile, turn left.",
+        "audio": "runs/reading-study/supertonic-3/audio/b57fea2135e8abca86ba2138.wav",
+        "sha": "24beb75d7a03ad1e01938c3b855686a9481d24811a862ce92cef709048dddffa",
+        "full_reply": {
+          "status": "measured",
+          "estimated_ipa": "ɪ n θ ɹ iː k w oːɹ ɾ ɚ z ʌ v ɐ m aɪ l t ɜː n l ɛ f t",
+          "reference_ipa": "ɪ n θ ɹ i k w ɔ ɹ t ɝ z ʌ v ʌ m aɪ l t ɝ n l ɛ f t",
+          "edits": 1,
+          "reference_phones": 25,
+          "estimated_phones": 25,
+          "edits_per_reference_phone": 0.04
+        }
+      }
+    },
+    {
+      "id": "number-fraction-1-2",
+      "before": {
+        "passed": false,
+        "text": "In 1/2 mile, keep right."
+      },
+      "after": {
+        "passed": true,
+        "fit": 0.0,
+        "text": "In one half mile, keep right.",
+        "audio": "runs/reading-study/supertonic-3/audio/a40b282f641dfda6db0a534b.wav",
+        "sha": "5d6bc0252994752e435827ac2a210675a8863e30c403835717857ce50be579c0",
+        "full_reply": {
+          "status": "measured",
+          "estimated_ipa": "ɪ n w ʌ n h æ f m aɪ l k iː p ɹ aɪ t",
+          "reference_ipa": "ɪ n w ʌ n h æ f m aɪ l k i p ɹ aɪ t",
+          "edits": 0,
+          "reference_phones": 17,
+          "estimated_phones": 17,
+          "edits_per_reference_phone": 0.0
+        }
+      }
+    },
+    {
+      "id": "number-zip-code-94103",
+      "before": {
+        "passed": true,
+        "text": "The zip code is 94103."
+      },
+      "after": {
+        "passed": true,
+        "fit": 0.0,
+        "text": "The zip code is nine four one zero three.",
+        "audio": "runs/reading-study/supertonic-3/audio/15803fc0d3421ecd689b4344.wav",
+        "sha": "3e2a75e93faa0d1473b61a82f9e01112eee950e802afa4c1135e385015e9ad80",
+        "full_reply": {
+          "status": "measured",
+          "estimated_ipa": "ð ə z ɪ p k oʊ t ɪ z n aɪ n f oːɹ w ʌ n z ɪ ɹ oʊ θ ɹ iː",
+          "reference_ipa": "ð ʌ z ɪ p k oʊ d ɪ z n aɪ n f ɔ ɹ w ʌ n z ɪ ɹ oʊ θ ɹ i",
+          "edits": 1,
+          "reference_phones": 26,
+          "estimated_phones": 26,
+          "edits_per_reference_phone": 0.0385
+        }
+      }
+    },
+    {
+      "id": "number-date-12-25",
+      "before": {
+        "passed": true,
+        "text": "The shop is closed on 12/25."
+      },
+      "after": {
+        "passed": true,
+        "fit": 0.0,
+        "text": "The shop is closed on december twenty fifth.",
+        "audio": "runs/reading-study/supertonic-3/audio/d48365cef0dd7a38b1effc8d.wav",
+        "sha": "abd16c0a166d4312c6245f1c28ffda361751228a0e0b3cb78c3389410ccf8ded",
+        "full_reply": {
+          "status": "measured",
+          "estimated_ipa": "ð ə ʃ ɑː p ɪ z k l oʊ z d ɔ n d ɪ s ɛ m b ɚ t w ɛ n i f ɪ f θ",
+          "reference_ipa": "ð ʌ ʃ ɑ p ɪ z k l oʊ z d ɑ n d ɪ s ɛ m b ɝ t w ɛ n i f ɪ f θ",
+          "edits": 1,
+          "reference_phones": 30,
+          "estimated_phones": 30,
+          "edits_per_reference_phone": 0.0333
+        }
+      }
+    }
+  ],
+  "baseline": "7d9412550ccf02619ed4f637ade3c65426cd397f6637f6d6ef956a61b0199f79"
+}

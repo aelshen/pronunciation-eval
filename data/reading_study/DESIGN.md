@@ -17,3 +17,9 @@ Each pair uses the same string in two sentences requiring different readings. Ke
 Compare the original model with a fixed reading per shape, the same classifier with shuffled training labels, and the supervised classifier. Reuse identical outputs so synthesis variation cannot explain differences between identical requests. The primary outcome is complete pairs. Report separate word results, counts of gains and losses, and a paired bootstrap interval resampling whole pairs. Count every abstention as unresolved. Check text choices independently from the audio measurement.
 
 Also run on the full original bank, leaving unsupported text unchanged. This is exploratory because that bank informed the design. No added examples may contain its target strings as training targets. A result does not establish human benefit, a change to voice weights, or transfer to names, abbreviations or cabin noise.
+
+## Replication across voices
+
+Use the same fitted text reader with Kokoro and Supertonic 3. The paired challenge was previously explored with Kokoro. The second voice is a transfer check. Keep the grammar, labels, data splits, ridge penalty, tie break and scoring settings fixed.
+
+The main outcome is passing both readings of a value. As a secondary measure, compare mean edits per reference sound on the same whole replies with estimates in every condition. Report coverage separately. Changes in automated measures require independent human confirmation.
