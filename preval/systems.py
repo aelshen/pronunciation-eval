@@ -29,7 +29,12 @@ def espeak():
     from .espeak import ESpeak
     return ESpeak()
 
+def supertonic():
+    from .supertonic import Supertonic
+    return Supertonic()
+
 SYSTEMS = {
+    "supertonic-3": supertonic,
     "espeak-ng": espeak,
     "kokoro": lambda: Kokoro("af_heart"),
     "macos-samantha": lambda: Command("say -v Samantha -o {out} --data-format=LEI16@22050 {text}"),
@@ -37,4 +42,5 @@ SYSTEMS = {
 
 def scored(need="results.jsonl"):
     """Systems with output in runs/. Other folders there (known, judge) are tests, not systems."""
-    return [s for s in sorted(SYSTEMS) if (ROOT / "runs" / s / need).exists()]
+    supplied = {p.parent.name for p in (ROOT/"runs").glob("*/supplied-audio")}
+    return [s for s in sorted(set(SYSTEMS) | supplied) if (ROOT / "runs" / s / need).is_file()]

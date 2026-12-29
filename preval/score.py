@@ -3,7 +3,7 @@ from . import phones
 from .phones import VOWELS, base, locate
 
 TAU = 0.2   # at most one phone in five may differ from a form for it to count as a match
-THETA = 0.85   # pass line for the fit scorer: fewest false alarms while keeping the rules scorer's catch rate on Kokoro (tools/calibrate_forced.py)
+THETA = 0.85   # pass line for the fit scorer: tuned on Kokoro controls to limit false alarms while retaining sensitivity
 WORST = 5.0   # no single sound may fit worse than this; without it one wrong sound in a long word hides in the average
 
 def stress_of(seq):

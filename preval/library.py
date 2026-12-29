@@ -3,7 +3,7 @@ from . import ROOT, bank
 from .io import digest, fingerprint, read_lines
 from .systems import scored
 
-NAMES = {"kokoro":"Kokoro", "macos-samantha":"Samantha", "espeak-ng":"eSpeak NG"}
+NAMES = {"kokoro":"Kokoro", "supertonic-3":"Supertonic 3", "macos-samantha":"Samantha", "espeak-ng":"eSpeak NG"}
 CATEGORIES = {"homograph":"Meaning in context", "number":"Numbers & short forms", "name":"People’s names",
               "place":"Place names", "drug":"Drug names", "borrowed":"Borrowed words"}
 

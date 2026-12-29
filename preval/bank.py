@@ -86,4 +86,6 @@ def build(folder=SRC, out=ROOT / "data/items.jsonl"):
         for it in items: f.write(json.dumps(it, ensure_ascii=False) + "\n")
     return items, problems
 
-def load(): return [json.loads(l) for l in open(ROOT / "data/items.jsonl")]
+def load():
+    with (ROOT / "data/items.jsonl").open() as stream:
+        return [json.loads(line) for line in stream]

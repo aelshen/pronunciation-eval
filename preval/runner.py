@@ -1,6 +1,7 @@
 """Synthesis, scoring and durable run records for any registered voice."""
 import json
 import time
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -41,8 +42,21 @@ def measure(it, system, cache, emissions, tokens):
             "clip_sha256": cache.get("clip_sha256"), "item_sha256": fingerprint(it)}
 
 
-def run(system, items, limit=None, *, refresh=False):
-    if system not in SYSTEMS:
+def run(system, items, limit=None, *, refresh=False, audio_dir=None):
+    if audio_dir is not None:
+        audio_dir = Path(audio_dir)
+        if system in SYSTEMS:
+            raise ValueError("Give supplied audio its own system name")
+        destination = ROOT / "runs" / system
+        if destination.exists() and not (destination / "supplied-audio").is_file():
+            raise ValueError("Output name already used. Choose a different system name.")
+        if (destination / "audio").resolve() == audio_dir.resolve():
+            raise ValueError("Keep supplied recordings outside the generated audio folder")
+        missing = [it["id"] for it in items if not (audio_dir / (it["id"]+".wav")).is_file()]
+        if missing:
+            raise ValueError(f"Missing {len(missing)} WAVs, starting with {missing[0]}.wav")
+        write(destination / "supplied-audio", "Scripted model outputs supplied by the evaluator.\n")
+    elif system not in SYSTEMS:
         raise ValueError(f"Unknown system {system!r}. Available systems: {', '.join(SYSTEMS)}")
     if limit is not None and limit < 1:
         raise ValueError("--limit must be positive")
@@ -73,10 +87,18 @@ def run(system, items, limit=None, *, refresh=False):
         key = it["id"]
         wav = d / "audio" / f"{key}.wav"
         entry = cache.get(key)
-        if not (entry and entry["text"] == it["text"] and wav.exists()):
-            voice = voice or SYSTEMS[system]()
+        supplied = audio_dir / wav.name if audio_dir is not None else None
+        valid = entry and entry["text"] == it["text"] and wav.is_file()
+        if valid and supplied:
+            valid = digest(supplied) == entry.get("clip_sha256") == digest(wav)
+        if not valid:
             tmp = wav.with_name(".render-" + wav.name)
-            entry = dict(text=it["text"], **voice.synth(it["text"], tmp))
+            if supplied:
+                shutil.copyfile(supplied, tmp)
+                entry = dict(text=it["text"])
+            else:
+                voice = voice or SYSTEMS[system]()
+                entry = dict(text=it["text"], **voice.synth(it["text"], tmp))
             if not tmp.exists() or not sf.info(tmp).frames:
                 raise ValueError(f"Missing or unreadable model output on {key}")
             tmp.replace(wav)
@@ -100,7 +122,8 @@ def run(system, items, limit=None, *, refresh=False):
     if UNKNOWN:
         print("  unmapped phone symbols:", sorted(UNKNOWN))
     write(d / "results.jsonl", as_lines(records))
-    version = {p.name: digest(p) for p in Path(__file__).parent.glob("*.py")}
+    version = {p.name: digest(p) for p in Path(__file__).parent.glob("*.py")
+               if p.name in ("bank.py", "phones.py", "forced.py", "score.py", "runner.py", "recognize.py", "systems.py", "supertonic.py")}
     write(d / "manifest.json", as_json(dict(system=system, items=len(records), bank=fingerprint(items[:limit]),
           recognizer=rec.snap.name, mean_limit=THETA, worst_limit=WORST, code=fingerprint(version),
           files=version, output=digest(d / "results.jsonl"), preview=limit is not None)))
