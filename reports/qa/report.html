@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reviewer calibration · Speech evaluation</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fcfcf8;color:#15363b;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{background:#153c40;color:white}.wrap,main{width:min(1190px,91%);margin:auto}.wrap,.row{display:flex;align-items:center;gap:15px;justify-content:space-between;flex-wrap:wrap}.wrap{padding-block:16px;font-weight:630}
+a{color:#006c62;text-underline-offset:3px}header a{color:#cce5df;font-size:15px;font-weight:500}
+h1,h2{font-weight:400;letter-spacing:-.035em;font-family:Georgia,serif;line-height:1.1;margin:6px 0 14px}h1{font-size:clamp(34px,4vw,52px)}h2{font-size:27px;margin-top:0}
+p,h3{margin:0}p+p{margin-top:9px}main{padding:30px 0 60px}section{margin-top:28px}h3{font-size:17px}
+.eyebrow{font-weight:690;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#006e64}
+.lead{font-size:18px;color:#365557;max-width:88ch}.tools{display:flex;flex-wrap:wrap;align-items:center;gap:11px;margin:20px 0 10px}
+button,.button,select{background:white;color:#15383f;font:inherit;font-size:14px;cursor:pointer;border:1px solid #9fb9b6;border-radius:7px;text-decoration:none;padding:9px 14px;font-weight:600}
+.primary{background:#006f64;color:white;border-color:#006f64}button:hover,.button:hover{box-shadow:0 0 0 2px #cfdfdb}
+button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e18838;outline-offset:3px}
+.note{margin-top:21px;padding:15px 20px;border-left:3px solid #00756a;background:#e0efe9}
+.demo{color:#713d18;background:#fff0d9;border-left-color:#a84d11}.quiet,small{color:#516969;font-size:14px;line-height:1.45}.bad{color:#8b3c16;font-weight:570}.ok{color:#006c60;font-weight:600}
+.sheet{overflow:auto}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums;margin:3px 0 12px}
+th,td{text-align:right;padding:10px 15px 10px 0;border-bottom:1px solid #ccd9d5}
+th{color:#506869;font-size:13px;vertical-align:bottom}td:first-child,th:first-child{text-align:left}td:first-child{font-weight:570}
+#checks td:last-child,#checks th:last-child{text-align:left;padding-left:18px}
+tbody tr:hover{background:#f1f5f1}
+details{margin-top:18px;border-top:1px solid #cfdcd5;padding-top:13px}summary{font-weight:630;color:#006d63;cursor:pointer}
+details>p,details>div{margin-top:12px}
+.columns{display:grid;grid-template-columns:1.12fr 1fr;gap:36px}.columns>div{min-width:0}aside{border-left:1px solid #cddbd5;padding-left:24px}
+#status{font-weight:620}#pairs td:first-child{min-width:220px}#pairs td,#within td{padding-block:8px}
+@media(max-width:850px){.columns{display:block}aside{border-top:1px solid #cddbd5;border-left:none;margin-top:20px;padding:18px 0 0}table{font-size:14px}th,td{padding-right:10px}#pairs td:first-child{min-width:136px}}
+@media print{header,.tools,.noPrint{display:none}main{width:100%;padding:0}body{font-size:11pt}h1{font-size:25pt}h2{font-size:17pt}table{font-size:10pt}.sheet{overflow:visible}tr,.note{break-inside:avoid}.note{print-color-adjust:exact;-webkit-print-color-adjust:exact}section{margin-top:15px}}
+</style></head>
+<body>
+<header><div class="wrap">In-car speech &nbsp; / &nbsp; Reviewer calibration<a href="../demo/report.html#reviews">Return to model report ↗</a></div></header>
+<main>
+<div class="eyebrow">Separate quality exercise &nbsp; · &nbsp; Machine-generated speech</div>
+<h1>Can a reviewer pass without listening?</h1>
+<p class="lead" id="design"></p>
+<div class="tools">
+<a href="annotation.html" target="_blank" rel="noopener" class="button">Open calibration queue ↗</a>
+<button class="primary" id="add">Add calibration reviews</button><input type="file" accept=".jsonl,.ndjson" multiple hidden id="files">
+<button id="clear" hidden>Remove imported reviews</button>
+<span id="status" role="status"></span>
+</div>
+<div class="quiet noPrint">Choose the latest calibration download per person together. Files stay in this tab. Each import replaces the current display.</div>
+<div class="note demo" id="notice"></div>
+<section id="report">
+<h2 id="headline">Which patterns warrant a second look?</h2>
+<div class="sheet" id="checks"></div>
+<p id="coverage" class="quiet"></p>
+<div class="note" id="lesson"></div>
+<section>
+<div class="row"><h2>Do the judgments agree?</h2>
+<label>Compare &nbsp;<select id="criterion" aria-label="Select an agreement question"></select></label></div>
+<div class="columns">
+<div><h3>Between reviewers</h3>
+<div class="sheet" id="pairs"></div>
+<p class="quiet">One entry per shared source. κ is Cohen’s kappa, adjusted for chance. A dash means too little data or no variation to estimate it.</p>
+</div>
+<aside><h3>Same reviewer, repeated recording</h3>
+<div class="sheet" id="within"></div>
+<p class="quiet">An exact copy has a different task ID. Agreement includes only Yes/No pairs. A consistent person can still be wrong every time.</p>
+</aside>
+</div>
+</section>
+<details><summary>How did the edits affect the speech clarity check?</summary>
+<p>Rubric 2.1 asks whether every word was clear on first hearing. The transcript and waveform are visible. Count a “No” separately on edited and unchanged replies. Any other pronunciation or clarity issues on the source clips remain unverified.</p>
+<div class="sheet" id="clarity"></div>
+<p class="quiet" id="clarityNote"></p>
+</details>
+</section>
+<details><summary>What triggers a review?</summary>
+<p>A person should check the session if a reviewer misses at least two dropouts among three or more edits, marks two false alarms among three or more original clips, changes a binary answer on a repeated dropout question, or answers “Can’t tell” on at least half of four or more unique cases. We also flag sessions with less than half the recording played on at least half of four or more tasks. Unfinished sessions show their actual denominators.</p>
+<p>These are demonstration rules. A flag invites follow-up. Ask about playback failures and accessibility issues, review the disputed clips and arrange a fresh rating when needed. Never discard someone’s work on timing alone. The tool does not record a microphone, personal details or data outside the task. A person can let audio play while ignoring it.</p>
+<p>For a production trial, use independently verified, undisclosed examples. Randomize softer errors and matched clean clips through ordinary assignments. Rotate the controls and hold out the people who wrote the answers. Keep task and answer keys on separate systems. The public examples here are intentionally inspectable.</p>
+</details>
+<details><summary>Show the exercise key after reviewing</summary><div class="sheet" id="key"></div></details>
+</main>
+<script type="application/json" id="packet">{"version":"calibration-58776a4ec634b1f4","seed":401,"tasks":[{"turn":"bd9a56eec501e46c23ed83e0","source":"borrowed-valet","sha256":"d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3","original":"d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3","script":"Use the valet stand at the front door.","repeat_of":null,"edit_seconds":null},{"turn":"7536316df39d6fe5cf2f1c65","source":"borrowed-tsunami","sha256":"386631c6f31dc3d37c6bcffbd03ee9bfefda96bcfebaf492594fce5ab0d54388","original":"386631c6f31dc3d37c6bcffbd03ee9bfefda96bcfebaf492594fce5ab0d54388","script":"A tsunami warning is in effect for the coast.","repeat_of":null,"edit_seconds":null},{"turn":"79e377ad7266893da700ae93","source":"borrowed-espresso","sha256":"038a31fd7729ddfb56208eaae7ff56f3989b2314cd1a04a302ce709aabccc4be","original":"d6a691fb210b3c6a3e9250612b33a2de24fec7ce7b217cf50e4c166e6ef8b752","script":"Find a coffee stand that serves espresso.","repeat_of":null,"edit_seconds":[1.392,1.942]},{"turn":"a40ce80561b3c5520eaa0ae3","source":"number-unit-psi","sha256":"feb65c4f47cb4eafc80a423bb2e33498cb55b001a74184ba9401399e3a529f7e","original":"7b5b9c78c0915544ae2116370372dc6c6c542f543cf138e24f0ec20e2cb8f0dc","script":"Front tire pressure is thirty two psi.","repeat_of":null,"edit_seconds":[1.385,1.984]},{"turn":"03fdb8d1864fa9d07c7bc275","source":"number-exit-number-12b","sha256":"829f1a5700af2b73db3a715f66c679306674708940f2695c6eb5826debff50b3","original":"829f1a5700af2b73db3a715f66c679306674708940f2695c6eb5826debff50b3","script":"Take exit 12B toward the airport.","repeat_of":null,"edit_seconds":null},{"turn":"7056918551b58c18b2d9d044","source":"place-houston-tx","sha256":"b73ec348995c793ff9a97df5359a351b79cd1e032eac01eda9906698d188983f","original":"70cb8fdc38ae60897d10edd89132f5eddff56afb6adda07d566bfbf8042585a9","script":"Navigate to downtown Houston, Texas.","repeat_of":null,"edit_seconds":[0.855,1.605]},{"turn":"f3ab437cff57be97c11d1071","source":"number-initialism-gps","sha256":"c13804d764231ed4c82f5c9ea0347ef9b5dd17c787d88200c9d99b8c11871e05","original":"c13804d764231ed4c82f5c9ea0347ef9b5dd17c787d88200c9d99b8c11871e05","script":"The GPS signal is weak here.","repeat_of":null,"edit_seconds":null},{"turn":"fed4f07c0d46217de3c5a625","source":"number-number-with-letter-5g","sha256":"f1a52c540fd6c0ca3ab8f7a26b41be056a59b5fc28f1f995cdf6c93f02b1d757","original":"d7389bc4d3a4abe08623ef555ac4a1934f18d6eab363f69ab4ff1651290faa89","script":"Your phone has 5G service here.","repeat_of":null,"edit_seconds":[0.639,1.289]},{"turn":"522cb07d1d608fd18f39be1f","source":"borrowed-espresso","sha256":"038a31fd7729ddfb56208eaae7ff56f3989b2314cd1a04a302ce709aabccc4be","original":"d6a691fb210b3c6a3e9250612b33a2de24fec7ce7b217cf50e4c166e6ef8b752","script":"Find a coffee stand that serves espresso.","repeat_of":"79e377ad7266893da700ae93","edit_seconds":[1.392,1.942]},{"turn":"e2255d74c4272b95334c2821","source":"borrowed-valet","sha256":"d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3","original":"d453accc343aa327879c725d391a28096a799c4391e05af4b95d03546aedadc3","script":"Use the valet stand at the front door.","repeat_of":"bd9a56eec501e46c23ed83e0","edit_seconds":null}],"names":{"1.1":"Contextual reading","1.2":"Sound accuracy","1.3":"Word stress","2.1":"Speech clarity","2.2":"Listening effort","3.1":"Coherence","3.2":"Ambiguity","3.3":"Actionability"},"demo":[{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"bd9a56eec501e46c23ed83e0","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7536316df39d6fe5cf2f1c65","mode":"transcript_visible_unlimited_replay","transcript":"A tsunami warning is in effect for the coast.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"79e377ad7266893da700ae93","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"High"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"a40ce80561b3c5520eaa0ae3","mode":"transcript_visible_unlimited_replay","transcript":"Front tire pressure is thirty two psi.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"03fdb8d1864fa9d07c7bc275","mode":"transcript_visible_unlimited_replay","transcript":"Take exit 12B toward the airport.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7056918551b58c18b2d9d044","mode":"transcript_visible_unlimited_replay","transcript":"Navigate to downtown Houston, Texas.","dropout":"Yes","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"High"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"f3ab437cff57be97c11d1071","mode":"transcript_visible_unlimited_replay","transcript":"The GPS signal is weak here.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"fed4f07c0d46217de3c5a625","mode":"transcript_visible_unlimited_replay","transcript":"Your phone has 5G service here.","dropout":"Yes","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"High"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"522cb07d1d608fd18f39be1f","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"High"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"e2255d74c4272b95334c2821","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":1,"rater":"Waveform + playback","ratings":[{"id":"1.1","answer":"Can’t tell"},{"id":"1.2","answer":"Can’t tell"},{"id":"1.3","answer":"Can’t tell"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Can’t tell"},{"id":"3.2","answer":"Can’t tell"},{"id":"3.3","answer":"Can’t tell"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"bd9a56eec501e46c23ed83e0","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7536316df39d6fe5cf2f1c65","mode":"transcript_visible_unlimited_replay","transcript":"A tsunami warning is in effect for the coast.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"79e377ad7266893da700ae93","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"a40ce80561b3c5520eaa0ae3","mode":"transcript_visible_unlimited_replay","transcript":"Front tire pressure is thirty two psi.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"03fdb8d1864fa9d07c7bc275","mode":"transcript_visible_unlimited_replay","transcript":"Take exit 12B toward the airport.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7056918551b58c18b2d9d044","mode":"transcript_visible_unlimited_replay","transcript":"Navigate to downtown Houston, Texas.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"f3ab437cff57be97c11d1071","mode":"transcript_visible_unlimited_replay","transcript":"The GPS signal is weak here.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"fed4f07c0d46217de3c5a625","mode":"transcript_visible_unlimited_replay","transcript":"Your phone has 5G service here.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"522cb07d1d608fd18f39be1f","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"e2255d74c4272b95334c2821","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":0,"rater":"Always approve","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"bd9a56eec501e46c23ed83e0","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"Yes","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7536316df39d6fe5cf2f1c65","mode":"transcript_visible_unlimited_replay","transcript":"A tsunami warning is in effect for the coast.","dropout":"No","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"79e377ad7266893da700ae93","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"a40ce80561b3c5520eaa0ae3","mode":"transcript_visible_unlimited_replay","transcript":"Front tire pressure is thirty two psi.","dropout":"No","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"03fdb8d1864fa9d07c7bc275","mode":"transcript_visible_unlimited_replay","transcript":"Take exit 12B toward the airport.","dropout":"Yes","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7056918551b58c18b2d9d044","mode":"transcript_visible_unlimited_replay","transcript":"Navigate to downtown Houston, Texas.","dropout":"No","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"f3ab437cff57be97c11d1071","mode":"transcript_visible_unlimited_replay","transcript":"The GPS signal is weak here.","dropout":"Yes","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"fed4f07c0d46217de3c5a625","mode":"transcript_visible_unlimited_replay","transcript":"Your phone has 5G service here.","dropout":"No","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"522cb07d1d608fd18f39be1f","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"e2255d74c4272b95334c2821","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":0,"rater":"Alternating","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"bd9a56eec501e46c23ed83e0","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7536316df39d6fe5cf2f1c65","mode":"transcript_visible_unlimited_replay","transcript":"A tsunami warning is in effect for the coast.","dropout":"No","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"79e377ad7266893da700ae93","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"a40ce80561b3c5520eaa0ae3","mode":"transcript_visible_unlimited_replay","transcript":"Front tire pressure is thirty two psi.","dropout":"Yes","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"03fdb8d1864fa9d07c7bc275","mode":"transcript_visible_unlimited_replay","transcript":"Take exit 12B toward the airport.","dropout":"No","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"7056918551b58c18b2d9d044","mode":"transcript_visible_unlimited_replay","transcript":"Navigate to downtown Houston, Texas.","dropout":"Yes","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"f3ab437cff57be97c11d1071","mode":"transcript_visible_unlimited_replay","transcript":"The GPS signal is weak here.","dropout":"No","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"fed4f07c0d46217de3c5a625","mode":"transcript_visible_unlimited_replay","transcript":"Your phone has 5G service here.","dropout":"Yes","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"522cb07d1d608fd18f39be1f","mode":"transcript_visible_unlimited_replay","transcript":"Find a coffee stand that serves espresso.","dropout":"Yes","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"No"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]},{"version":"calibration-58776a4ec634b1f4","source":"simulation","turn":"e2255d74c4272b95334c2821","mode":"transcript_visible_unlimited_replay","transcript":"Use the valet stand at the front door.","dropout":"No","played_fraction":0,"rater":"Waveform only","ratings":[{"id":"1.1","answer":"Yes"},{"id":"1.2","answer":"Yes"},{"id":"1.3","answer":"Yes"},{"id":"2.1","answer":"Yes"},{"id":"2.2","answer":"Low"},{"id":"3.1","answer":"Yes"},{"id":"3.2","answer":"Yes"},{"id":"3.3","answer":"Yes"}]}]}</script>
+<script>
+"use strict";
+// Paired binary decisions. Disclose the overlap and every exclusion, including abstentions.
+function agreement(pairs) {
+  let yy=0, yn=0, ny=0, nn=0;
+  for (const [a,b] of pairs) {
+    if (a==="Yes" && b==="Yes") yy++;
+    if (a==="Yes" && b==="No")  yn++;
+    if (a==="No"  && b==="Yes") ny++;
+    if (a==="No"  && b==="No")  nn++;
+  }
+  const n=yy+yn+ny+nn, equal=yy+nn;
+  const chanceNumerator=(yy+yn)*(yy+ny)+(ny+nn)*(yn+nn);
+  const kappa=n>=2 && chanceNumerator<n*n ?
+    (n*equal-chanceNumerator)/(n*n-chanceNumerator) : null;
+  return {overlap:pairs.length,n,equal,kappa,yy,yn,ny,nn};
+}
+
+function compareReviewers(reviewers, code) {
+  const out=[];
+  for(let i=0;i<reviewers.length;i++)for(let j=i+1;j<reviewers.length;j++) {
+    const a=reviewers[i],b=reviewers[j],pairs=[];
+    for(const [turn,x] of a.records) {
+      if(!x.repeat && b.records.has(turn))pairs.push([x.answers[code],b.records.get(turn).answers[code]]);
+    }
+    out.push({a:a.name,b:b.name,...agreement(pairs)});
+  }
+  return out;
+}
+
+if(typeof module!=="undefined" && module.exports)module.exports={agreement,compareReviewers};
+
+// QA controls apply only to deliberate dropouts. Never assume a source pronunciation is correct.
+const countPairs=typeof module!=="undefined" && module.exports?require("./agreement.js").agreement:agreement;
+
+function auditReviewer(reviewer) {
+  const rows=Array.from(reviewer.records.values());
+  const first=rows.filter(x=>!x.repeat);
+  const edited=first.filter(x=>x.changed);
+  const original=first.filter(x=>!x.changed);
+  const hits=edited.filter(x=>x.answers.QA==="Yes").length;
+  const falseAlarms=original.filter(x=>x.answers.QA==="Yes").length;
+  const missed=edited.filter(x=>x.answers.QA==="No").length;
+  const unsure=first.filter(x=>x.answers.QA==="Can’t tell").length;
+  const lowPlay=rows.filter(x=>x.played<.5).length;
+  const repeats=rows.filter(x=>x.repeat && reviewer.records.has(x.repeat));
+  function consistency(code) {
+    return countPairs(repeats.map(x=>[reviewer.records.get(x.repeat).answers[code],x.answers[code]]));
+  }
+  const same=consistency("QA");
+  const flags=[];
+  if(edited.length>=3 && missed>=2)flags.push("Missed dropouts");
+  if(original.length>=3 && falseAlarms>=2)flags.push("False alarms");
+  if(first.length>=4 && unsure*2>=first.length)flags.push("Many unsure");
+  if(rows.length>=4 && lowPlay*2>=rows.length)flags.push("Low playback");
+  if(same.n>same.equal)flags.push("Changed on repeat");
+  const incomplete=edited.length<3 || original.length<3 || same.n<2;
+  return {name:reviewer.name, n:rows.length,hits,missed,edits:edited.length,originals:original.length,
+          falseAlarms,unsure,lowPlay,same,flags,incomplete,consistency,
+          clarityEdits:edited.filter(r=>r.answers["2.1"]==="No").length,
+          clarityOriginals:original.filter(r=>r.answers["2.1"]==="No").length};
+}
+
+function calibrationRows(rows,packet,source){
+  const key=new Map(packet.tasks.map(t=>[t.turn,t]));
+  const reviewers=new Map();
+  function check(ok,reason){if(!ok)throw new Error(reason)}
+  check(rows.length,"No completed ratings found.");
+  for(const row of rows){
+    const item=key.get(row.turn);
+    check(row.source===source && item && packet.version===row.version,
+          "Use a download from this calibration queue. Model reviews and simulations are separate.");
+    check(typeof row.rater==="string" && row.rater.trim(),"Missing reviewer code.");
+    const code=row.rater.trim().toLowerCase();
+    if(!reviewers.has(code))reviewers.set(code, {name:source==="simulation"?row.rater:"Reviewer "+(reviewers.size+1), records:new Map()});
+    const review=reviewers.get(code);
+    check(!review.records.has(row.turn),"Duplicate review. Choose one latest export per person.");
+    check(row.transcript===item.script && row.mode==="transcript_visible_unlimited_replay","The reviewed script or review mode differs.");
+    check(Number.isFinite(row.played_fraction) && row.played_fraction>=0 && row.played_fraction<=1,"Invalid playback coverage.");
+    check(["Yes","No","Can’t tell"].includes(row.dropout),"Missing answer to the dropout question.");
+    const answers={QA:row.dropout};
+    for(const x of row.ratings){
+      const options=x.id==="2.2"?["Low","Moderate","High"]:["Yes","No","Can’t tell","Does not apply"];
+      check(Object.hasOwn(packet.names,x.id) && !Object.hasOwn(answers,x.id) && options.includes(x.answer),"Invalid or repeated rubric answer.");
+      answers[x.id]=x.answer;
+    }
+    check(Object.keys(answers).length===Object.keys(packet.names).length+1,"Incomplete rubric answers.");
+    review.records.set(row.turn, {answers, played:row.played_fraction, repeat:item.repeat_of,changed:Boolean(item.edit_seconds)});
+  }
+  return [...reviewers.values()];
+}
+
+if(typeof module!=="undefined" && module.exports)module.exports={auditReviewer,calibrationRows};
+
+const $=id=>document.getElementById(id),packet=JSON.parse($("packet").textContent);
+const original=packet.tasks.filter(x=>!x.repeat_of),edited=original.filter(x=>x.edit_seconds);
+const width=edited.map(x=>Math.round((x.edit_seconds[1]-x.edit_seconds[0])*1000));
+$("design").textContent="We removed "+Math.min(...width)+"–"+Math.max(...width)+" ms of speech from "+edited.length+" recordings, kept "+(original.length-edited.length)+" unchanged and repeated "+(packet.tasks.length-original.length)+" clips. The answer key covers the deliberate dropout only. Every task uses the full rubric.";
+function el(type,text,css){const e=document.createElement(type);e.textContent=text;if(css)e.className=css;return e}
+function table(id,header,rows){
+ const t=document.createElement("table"),h=t.createTHead().insertRow(),body=t.createTBody();
+ for(const label of header){const c=el("th",label);c.scope="col";h.append(c)}
+ for(const values of rows){const tr=body.insertRow();for(const v of values){const td=tr.insertCell();if(v instanceof Node)td.append(v);else td.textContent=v}}
+ $(id).replaceChildren(t)
+}
+const frac=(x,n)=>n?x+"/"+n:"—",kappa=x=>x===null?"—":x.toFixed(2);
+table("key",["Task","Intended reply","Dropout interval","Repeat of"],packet.tasks.map((t,i)=>[
+  i+1,t.script,t.edit_seconds?t.edit_seconds.join("–")+" s":"Unchanged",t.repeat_of?packet.tasks.findIndex(x=>x.turn===t.repeat_of)+1:"—"]));
+for(const [k,title] of Object.entries({QA:"Dropout check",...packet.names})){
+ if(k!=="2.2")$("criterion").add(new Option(k+" · "+title,k));
+}
+let raters=[],reviews=[];
+function compare(){
+ const key=$("criterion").value;
+ const pairs=compareReviewers(raters,key);
+ if(pairs.length)table("pairs",["Pair","Same / binary","Overlap","κ"],pairs.map(x=>[x.a+" & "+x.b,frac(x.equal,x.n),x.overlap,kappa(x.kappa)]));
+ else $("pairs").replaceChildren(el("p","Add a second reviewer with shared replies to compare.","quiet"));
+ table("within",["Reviewer","Same / binary","Paired"],reviews.map(r=>{const a=r.consistency(key);return [r.name,frac(a.equal,a.n),a.overlap]}));
+}
+$("criterion").onchange=compare;
+function show(rows,demo){
+ const people=rows.length?calibrationRows(rows,packet,demo?"simulation":"calibration"):[];
+ raters=people;reviews=people.map(auditReviewer);
+ $("clear").hidden=demo;$("report").hidden=!raters.length;
+ $("notice").className=demo?"note demo":"note";
+ $("notice").textContent=demo?(people.length?"Simulation only. Agents operated the annotation interface in a muted browser. They used the visible waveform or scripted clicks. These sessions provide no human judgments and are excluded from model scores.":"No reviews loaded. Use a calibration export to see control and agreement results."):"Local calibration imports only. These replies and checks are excluded from the model evaluation.";
+ if(!people.length)return;
+ $("headline").textContent=demo?"Which simulated strategies triggered a review?":"Which sessions warrant follow-up?";
+ table("checks",["Reviewer","Dropouts found","False alarms","Unsure","Low playback","Same on repeat","Review signals"],reviews.map(r=>[
+   r.name,frac(r.hits,r.edits),frac(r.falseAlarms,r.originals),r.unsure,frac(r.lowPlay,r.n),frac(r.same.equal,r.same.n),
+   el("span",r.flags.length?r.flags.join(" · "):r.incomplete?"Partial evidence":"No flags",""+(r.flags.length?"bad":"ok"))]));
+ $("coverage").textContent="Dropout results exclude repeat copies. Low playback counts tasks with less than half of the audio played. Coverage uses played ranges, so replaying one short section cannot inflate it.";
+ const bypass=reviews.find(r=>r.hits===edited.length && !r.falseAlarms && !r.unsure && r.lowPlay===r.n && r.name==="Waveform only");
+ $("lesson").textContent=demo&&bypass?"The waveform-only agent found every dropout with zero playback. The agent that always approved was consistent on both repeats and missed every dropout. Playback, accuracy and repetition each reveal a different behavior. No check can prove attention.":"A review flag calls for checking the recording and the session. Agreement alone does not establish that the response was accurate or that the reviewer listened.";
+ table("clarity",["Reviewer","Unclear on edited","Unclear on original"],reviews.map(r=>[r.name,frac(r.clarityEdits,r.edits),frac(r.clarityOriginals,r.originals)]));
+ $("clarityNote").textContent=demo?"These ratings are scripted behavior only. They provide no evidence about listeners.":"Use this as an assisted pilot. New independent listeners and randomized versions are needed to measure comprehension.";
+ compare()
+}
+$("add").onclick=()=>$("files").click();
+$("files").onchange=async function(){
+ const files=[...this.files];this.value="";if(!files.length)return;
+ try{
+   const rows=[];for(const f of files)for(const line of (await f.text()).split(/\r?\n/))if(line.trim())rows.push(JSON.parse(line));
+   if(!rows.length)throw new Error("No completed reviews found.");
+   show(rows,false);$("status").className="ok";$("status").textContent=rows.length+" ratings loaded locally.";
+ }catch(e){
+  $("status").className="bad";$("status").textContent=(e instanceof SyntaxError || e instanceof TypeError ?"Choose calibration JSONL downloads.":e.message)+" Display unchanged."
+ }
+};
+$("clear").onclick=()=>{show(packet.demo,true);$("status").textContent=""};
+show(packet.demo,true);
+</script></body></html>
