@@ -99,10 +99,11 @@ def build(folder, methods, data):
         "Keeping the evaluation independent": ("splits","Keeping tests separate"),
         "How to iterate": ("iterate","Training and retesting"),
     }
-    # Map the source document’s heading anchors to the corresponding in-app chapters.
+    # The dataset uses Markdown headings and the private walkthrough uses app links.
     for heading, (slug, _) in topics.items():
         anchor = heading.lower().replace(",", "").replace(" ", "-")
-        links["#" + anchor] = f"#spec/{slug}"
+        dest = f"#spec/{slug}"
+        links["#" + anchor] = links[dest] = dest
     # External citations are ordinary links. Guides and results still work offline.
     links.update({url:url for url in re.findall(r"\]\((https://[^)\s]+)\)",source)})
     entries = []
